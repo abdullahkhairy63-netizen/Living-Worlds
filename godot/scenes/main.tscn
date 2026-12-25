@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(20, 20)
 
 [node name="LivingWorlds" type="Node3D"]
 script = ExtResource("1_main")
@@ -18,6 +21,3 @@ current = true
 [node name="Ground" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.1, 0)
 mesh = SubResource("GroundMesh")
-
-[sub_resource type="PlaneMesh" id="GroundMesh"]
-size = Vector2(20, 20)
