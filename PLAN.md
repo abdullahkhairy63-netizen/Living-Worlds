@@ -11,7 +11,7 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Git ignore rules.
 - [x] Merged to `main` via PR #1.
 - [ ] Select a project license.
-- [x] Initial headless project import and scene startup passed in CI.
+- [x] Headless project import and main-scene startup passed in CI.
 
 ## Stage 2 — World data and generation
 
@@ -22,7 +22,7 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Local save/load boundary using `user://`.
 - [x] Backup-assisted save replacement.
 - [x] Version 1 save migration defaults.
-- [ ] Confirm latest automated deterministic-generation and save/load regression suite.
+- [x] Automated deterministic terrain and save/load regression suite passed in CI.
 
 ## Stage 3 — Simulation and interaction
 
