@@ -90,6 +90,23 @@ func _run_tests() -> void:
 	var planted = CommandProcessorScript.apply(command_state, plant_command)
 	_check(planted.get("accepted", false), "accept entity plant command")
 	_check(command_state.custom_entities.has("tree-command-test"), "store planted entity command")
+	var remove_command = CommandScript.new(
+		command_state.world_id, "tester", 3, "entity_remove",
+		{"entity_id": "tree-command-test"}, 2
+	)
+	var removed = CommandProcessorScript.apply(command_state, remove_command)
+	_check(removed.get("accepted", false), "accept entity remove command")
+	_check(not command_state.custom_entities.has("tree-command-test"), "remove planted entity command")
+	_check(command_state.revision == 3, "advance revision for entity command")
+	var command_state_restored = WorldStateScript.from_dict(command_state.to_dict())
+	_check(command_state_restored.revision == 3, "serialize world revision")
+	_check(command_state_restored.applied_command_ids.size() == 3, "serialize applied command IDs")
+	_check(save_manager.save_world(command_state) == OK, "save command revision state")
+	var command_state_loaded: Dictionary = save_manager.load_world()
+	_check(command_state_loaded.get("ok", false), "load command revision state")
+	if command_state_loaded.get("ok", false):
+		_check(command_state_loaded["state"].revision == 3, "persist world revision")
+		_check(command_state_loaded["state"].applied_command_ids.size() == 3, "persist command deduplication IDs")
 
 	var simulation = SimulationScript.new()
 	simulation.world_time_seconds = 239.0
