@@ -9,7 +9,8 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 - Plant and remove trees; changes persist between sessions.
 - Versioned local world saves with backup-assisted replacement.
 - Day/night cycle with a visible clock and changing sunlight.
-- On-screen Raise, Lower, Plant tree, Remove tree, and Save controls.
+- On-screen terrain/entity editing and save controls.
+- Touch drag to pan the camera and pinch to zoom; mouse wheel zoom on desktop.
 - Headless import, regression, and startup checks through GitHub Actions.
 
 ## Core direction
@@ -32,7 +33,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 1. Install Godot 4.3 or a compatible Godot 4 release.
 2. Open `godot/project.godot`.
 3. Run the main scene.
-4. Use the on-screen buttons or keyboard to raise/lower terrain, plant/remove trees, and save. World edits persist locally.
+4. Use on-screen buttons to edit terrain and trees. Drag to pan the view and pinch to zoom. World edits persist locally.
 
 ## Workflow
 
