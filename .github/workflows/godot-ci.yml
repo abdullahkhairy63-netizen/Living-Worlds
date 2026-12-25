@@ -2,7 +2,7 @@ name: Godot CI
 
 on:
   push:
-    branches: [main, world-core, ecosystem, command-protocol, ecology, player-controller, resource-loop, building, platform-presets]
+    branches: [main, world-core, ecosystem, command-protocol, ecology, player-controller, resource-loop, building, platform-presets, platform-builds]
   pull_request:
     branches: [main]
 
@@ -23,3 +23,41 @@ jobs:
         run: godot --headless --path godot --script res://tests/test_world_core.gd --quit-after 120
       - name: Run main scene
         run: godot --headless --path godot --quit-after 3
+
+  export-builds:
+    needs: validate
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare export templates and Android tools
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
+          if [ "$HOME" != "/root" ]; then
+            cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/4.3.stable"
+            cp -a /root/.config/godot "$HOME/.config/godot"
+          fi
+          mkdir -p "$HOME/.config/godot"
+          SETTINGS="$HOME/.config/godot/editor_settings-4.3.tres"
+          touch "$SETTINGS"
+          grep -q 'export/android/java_sdk_path' "$SETTINGS" || echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> "$SETTINGS"
+          grep -q 'export/android/android_sdk_path' "$SETTINGS" || echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> "$SETTINGS"
+      - name: Export Windows
+        run: |
+          mkdir -p builds/Windows
+          godot --headless --path godot --export-release "Windows Desktop" "$PWD/builds/Windows/LivingWorlds.exe"
+      - name: Export Linux
+        run: |
+          mkdir -p builds/Linux
+          godot --headless --path godot --export-release "Linux/X11" "$PWD/builds/Linux/LivingWorlds.x86_64"
+      - name: Export Android unsigned
+        run: |
+          mkdir -p builds/Android
+          godot --headless --path godot --export-release "Android (Unsigned)" "$PWD/builds/Android/LivingWorlds-unsigned.apk"
+      - name: Upload platform builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: living-worlds-platform-builds
+          path: builds/
+          if-no-files-found: error
