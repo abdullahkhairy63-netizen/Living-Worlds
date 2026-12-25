@@ -4,11 +4,12 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 
 ## Current prototype
 
-- Deterministic 32×32 terrain generated from a saved world seed.
-- Versioned world-state data with a stable world identifier.
-- Persistent terrain edits stored locally in Godot's `user://` directory.
-- Keyboard prototype controls: arrows select a terrain cell, + / - raise or lower it, and Ctrl+S saves.
-- Headless Godot import and startup checks run through GitHub Actions.
+- Deterministic 32×32 terrain generated from a world seed.
+- Stable world identity and versioned world-state storage.
+- Terrain edits saved locally in Godot's `user://` directory, with backup-assisted replacement.
+- Day/night cycle with a visible clock and changing sunlight.
+- On-screen Raise, Lower, and Save buttons, plus keyboard editing controls.
+- Headless import, regression, and startup checks through GitHub Actions.
 
 ## Core direction
 
@@ -19,7 +20,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 
 ## Repository layout
 
-- `godot/` — Godot project, scenes, and scripts.
+- `godot/` — Godot project, scenes, scripts, and regression tests.
 - `SPEC.md` — product and architecture requirements.
 - `PLAN.md` — staged development roadmap.
 - `PROJECT_STATE.md` — current progress, decisions, and validation status.
@@ -30,7 +31,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 1. Install Godot 4.3 or a compatible Godot 4 release.
 2. Open `godot/project.godot`.
 3. Run the main scene.
-4. Use arrow keys to select a terrain cell; use + / - to edit its height. Changes are saved locally.
+4. Use the on-screen buttons or arrow keys and + / - to edit terrain. Changes are saved locally.
 
 ## Workflow
 
