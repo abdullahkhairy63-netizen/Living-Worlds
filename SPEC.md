@@ -2,55 +2,63 @@
 
 ## 1. Vision
 
-Create a stylized 3D living-world sandbox in which environments are generated procedurally, continue to evolve through simulation, and retain meaningful changes between sessions.
+Create a stylized 3D living-world sandbox in which environments are generated procedurally, evolve through simulation, and retain meaningful changes between sessions.
 
 ## 2. Platforms and engine
 
-- Engine: Godot 4.
-- Initial target platforms: Android, Windows, and Linux.
-- Rendering and input must be designed with mobile constraints in mind.
+- Engine: Godot 4.3-compatible.
+- Initial targets: Android, Windows, and Linux.
+- Rendering, input, memory, and simulation must account for mobile hardware.
 
 ## 3. Core pillars
 
 ### 3.1 Stylized 3D
-A coherent, readable stylized visual language. The foundation must remain lightweight enough to support mobile hardware. Final art assets and exact palette are intentionally not fixed in this stage.
+
+Use a coherent, readable stylized visual language. Prefer lightweight geometry and materials. Final art direction may be refined as the prototype matures.
 
 ### 3.2 Hybrid world generation
+
 - A world seed determines the reproducible generated baseline.
-- Generation should be split into bounded systems rather than one monolithic generator.
-- Generated baseline data must be distinguishable from later world mutations.
+- Generation is split into bounded systems.
+- Generated baseline data is distinct from later world mutations.
+- Generation must be deterministic for the same seed and generator version.
 
 ### 3.3 Persistent simulation
-- Save the world seed and versioned player/simulation changes.
-- Loading the same world must reconstruct the baseline and reapply saved changes.
-- Save data must be versioned to allow future migration.
-- Use `user://` for runtime persistence.
 
-### 3.4 Multiplayer-ready foundations
-- Give worlds and important entities stable identifiers.
-- Keep world state changes explicit and serializable.
-- Separate simulation rules from presentation and local input.
-- Do not add a networking stack or multiplayer gameplay during Foundation.
+- Save world identity, seed, schema version, and meaningful mutations.
+- Loading reconstructs the baseline and reapplies saved changes.
+- Save data is versioned for future migration.
+- Runtime persistence uses Godot's `user://` storage.
 
-## 4. Non-goals for Foundation
+### 3.4 Multiplayer-ready architecture
 
-- No completed gameplay loop.
-- No online servers, matchmaking, accounts, or chat.
-- No monetization, ads, paid infrastructure, or external backend.
-- No large content catalogue or final asset production.
-- No claim of tested Android/Windows/Linux exports before builds are actually run.
+- Worlds and important entities use stable identifiers.
+- State changes are explicit and serializable.
+- Simulation rules are separate from presentation and local input.
+- Authority and conflict resolution must be designed before network transport.
+- No paid server or external backend is assumed.
 
-## 5. Quality requirements
+## 4. Current prototype acceptance
 
-- Keep systems modular and documented.
+- Godot recognizes the project and imports scripts.
+- The main scene generates a seeded 32×32 terrain.
+- Repeated generation with the same seed and state yields the same terrain.
+- Height edits are stored separately from the generated baseline.
+- Save/load restores the same seed, world ID, and edits.
+- Headless CI runs import and main-scene startup.
+
+## 5. Non-goals until their stages
+
+- No production-scale world streaming or infinite-world claim.
+- No online accounts, matchmaking, chat, or hosted servers.
+- No monetization, ads, paid infrastructure, or external runtime backend.
+- No claim of Android/Windows/Linux export support before actual builds and device tests.
+- No license choice on behalf of the project owner.
+
+## 6. Quality requirements
+
+- Keep systems modular, typed where practical, and documented.
 - Avoid unnecessary dependencies.
-- Prefer deterministic, testable simulation logic.
-- Keep mobile performance and memory usage in view.
-- Preserve project decisions in `PROJECT_STATE.md`.
-
-## 6. Acceptance criteria for Foundation
-
-- Godot recognizes the project file.
-- The main scene opens and runs without script errors.
-- The repository contains the specification, plan, project state, starter scene, and ignore rules.
-- The next stage remains blocked pending explicit user approval.
+- Prefer deterministic and testable simulation logic.
+- Keep memory, frame time, and storage growth in view.
+- Preserve decisions and validation status in `PROJECT_STATE.md`.
