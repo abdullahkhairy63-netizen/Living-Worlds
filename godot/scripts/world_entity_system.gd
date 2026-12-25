@@ -7,7 +7,7 @@ const WILD_TREE_COUNT := 24
 
 var _entity_cells: Dictionary = {}
 
-func rebuild(world_seed: int, removed_ids: Array, custom_entities: Dictionary, terrain: WorldGenerator) -> void:
+func rebuild(world_seed: int, removed_ids: Array, custom_entities: Dictionary, terrain: WorldGenerator, height_deltas: Dictionary) -> void:
 	for child in get_children():
 		child.queue_free()
 	_entity_cells.clear()
@@ -23,14 +23,14 @@ func rebuild(world_seed: int, removed_ids: Array, custom_entities: Dictionary, t
 		var entity_id := "wild-tree-%02d" % index
 		if removed_ids.has(entity_id):
 			continue
-		_spawn_tree(entity_id, cell, terrain.get_height_at(cell.x, cell.y, {}))
+		_spawn_tree(entity_id, cell, terrain.get_height_at(cell.x, cell.y, height_deltas))
 
 	for entity_id in custom_entities:
 		if removed_ids.has(entity_id):
 			continue
 		var data: Dictionary = custom_entities[entity_id]
 		var cell := Vector2i(int(data.get("x", 16)), int(data.get("z", 16)))
-		_spawn_tree(str(entity_id), cell, terrain.get_height_at(cell.x, cell.y, {}))
+		_spawn_tree(str(entity_id), cell, terrain.get_height_at(cell.x, cell.y, height_deltas))
 
 func get_entity_id_at_cell(x: int, z: int) -> String:
 	var target := Vector2i(x, z)
