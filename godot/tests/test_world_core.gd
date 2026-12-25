@@ -7,6 +7,7 @@ const SimulationScript = preload("res://scripts/world_simulation.gd")
 const EntitySystemScript = preload("res://scripts/world_entity_system.gd")
 const CommandScript = preload("res://scripts/world_command.gd")
 const CommandProcessorScript = preload("res://scripts/world_command_processor.gd")
+const PlayerScript = preload("res://scripts/player_controller.gd")
 
 var failures := 0
 
@@ -23,6 +24,7 @@ func _run_tests() -> void:
 	state.height_deltas["4:7"] = 0.7
 	state.world_time_seconds = 82.5
 	state.world_age_seconds = 720.0
+	state.player_position = Vector2(2.5, -3.5)
 	state.removed_entity_ids = ["wild-tree-01"]
 	state.custom_entities["placed-tree-test"] = {"x": 10, "z": 12, "planted_at_age": 120.0}
 	var restored = WorldStateScript.from_dict(state.to_dict())
@@ -31,6 +33,7 @@ func _run_tests() -> void:
 	_check(restored.height_deltas["4:7"] == 0.7, "terrain mutation round trip")
 	_check(is_equal_approx(restored.world_time_seconds, 82.5), "world clock round trip")
 	_check(is_equal_approx(restored.world_age_seconds, 720.0), "world age round trip")
+	_check(restored.player_position.is_equal_approx(Vector2(2.5, -3.5)), "player position round trip")
 	_check(restored.removed_entity_ids == state.removed_entity_ids, "removed entity round trip")
 	_check(restored.custom_entities == state.custom_entities, "custom entity round trip")
 
@@ -43,6 +46,7 @@ func _run_tests() -> void:
 		_check(loaded["state"].height_deltas["4:7"] == 0.7, "loaded terrain mutation")
 		_check(is_equal_approx(loaded["state"].world_time_seconds, 82.5), "loaded world clock")
 		_check(is_equal_approx(loaded["state"].world_age_seconds, 720.0), "loaded world age")
+		_check(loaded["state"].player_position.is_equal_approx(Vector2(2.5, -3.5)), "loaded player position")
 		_check(loaded["state"].custom_entities.has("placed-tree-test"), "loaded custom entity exists")
 		if loaded["state"].custom_entities.has("placed-tree-test"):
 			var saved_tree: Dictionary = loaded["state"].custom_entities["placed-tree-test"]
@@ -133,6 +137,13 @@ func _run_tests() -> void:
 	var different_seed_arrays: Array = generator.get_node("GeneratedTerrain").mesh.surface_get_arrays(0)
 	_check(first_arrays[Mesh.ARRAY_VERTEX] != different_seed_arrays[Mesh.ARRAY_VERTEX], "different seed changes terrain")
 
+	var player = PlayerScript.new()
+	root.add_child(player)
+	player.set_touch_direction(Vector2(1, 0))
+	player.tick(0.5, generator, state.height_deltas)
+	_check(player.position.x > 0.0, "touch movement advances player")
+	_check(is_equal_approx(player.position.y, generator.get_height_at(16 + roundi(player.position.x), 16, state.height_deltas)), "player follows terrain height")
+
 	var entity_system = EntitySystemScript.new()
 	root.add_child(entity_system)
 	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
@@ -142,6 +153,7 @@ func _run_tests() -> void:
 	_check(entity_ids_first == entity_system.get_entity_ids(), "same seed creates same entity IDs")
 
 	entity_system.queue_free()
+	player.queue_free()
 	generator.queue_free()
 	if failures == 0:
 		print("WORLD CORE TESTS PASSED")
