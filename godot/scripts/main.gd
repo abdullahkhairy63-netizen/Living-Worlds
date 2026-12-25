@@ -5,6 +5,8 @@ const SaveManagerScript = preload("res://scripts/world_save_manager.gd")
 const GeneratorScript = preload("res://scripts/world_generator.gd")
 const SimulationScript = preload("res://scripts/world_simulation.gd")
 const EntitySystemScript = preload("res://scripts/world_entity_system.gd")
+const CommandScript = preload("res://scripts/world_command.gd")
+const CommandProcessorScript = preload("res://scripts/world_command_processor.gd")
 
 var world_state
 var save_manager
@@ -133,13 +135,11 @@ func _change_selected_height(amount: float) -> void:
 	var key := "%d:%d" % [selected_cell.x, selected_cell.y]
 	var current := float(world_state.height_deltas.get(key, 0.0))
 	var updated := clampf(current + amount, -3.0, 3.0)
-	if is_zero_approx(updated):
-		world_state.height_deltas.erase(key)
-	else:
-		world_state.height_deltas[key] = updated
-	_rebuild_world()
-	_save_world()
-	_update_hud()
+	_submit_world_command("terrain_height_set", {
+		"x": selected_cell.x,
+		"z": selected_cell.y,
+		"delta": updated
+	})
 
 func _plant_tree() -> void:
 	var existing_id: String = entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
@@ -147,22 +147,32 @@ func _plant_tree() -> void:
 		_set_status("This tile already has a tree")
 		return
 	var entity_id := "placed-tree-%d-%d-%d" % [world_state.seed, selected_cell.x, selected_cell.y]
-	world_state.custom_entities[entity_id] = {"x": selected_cell.x, "z": selected_cell.y}
-	world_state.removed_entity_ids.erase(entity_id)
-	_rebuild_world()
-	_save_world()
-	_update_hud()
+	_submit_world_command("entity_plant", {
+		"entity_id": entity_id,
+		"x": selected_cell.x,
+		"z": selected_cell.y
+	})
 
 func _remove_tree() -> void:
 	var entity_id: String = entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
 	if entity_id.is_empty():
 		_set_status("No tree near the selected tile")
 		return
-	if world_state.custom_entities.has(entity_id):
-		world_state.custom_entities.erase(entity_id)
-	else:
-		if not world_state.removed_entity_ids.has(entity_id):
-			world_state.removed_entity_ids.append(entity_id)
+	_submit_world_command("entity_remove", {"entity_id": entity_id})
+
+func _submit_world_command(kind: String, payload: Dictionary) -> void:
+	var command = CommandScript.new(
+		world_state.world_id,
+		"local",
+		world_state.revision + 1,
+		kind,
+		payload,
+		world_state.revision
+	)
+	var result: Dictionary = CommandProcessorScript.apply(world_state, command)
+	if not result.get("accepted", false):
+		_set_status("World change rejected: %s" % str(result.get("reason", "unknown")))
+		return
 	_rebuild_world()
 	_save_world()
 	_update_hud()
