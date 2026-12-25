@@ -2,7 +2,7 @@
 
 ## 1. Vision
 
-Create a stylized 3D living-world sandbox in which environments are generated procedurally, evolve through simulation, and retain meaningful changes between sessions.
+Create a stylized 3D sandbox in which environments are generated procedurally, evolve through simulation, and retain meaningful changes between sessions.
 
 ## 2. Platforms and engine
 
@@ -25,7 +25,7 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 
 ### 3.3 Persistent simulation
 
-- Save world identity, seed, schema version, and meaningful mutations.
+- Save world identity, seed, schema version, simulation time, and meaningful mutations.
 - Loading reconstructs the baseline and reapplies saved changes.
 - Save data is versioned for future migration.
 - Runtime persistence uses Godot's `user://` storage.
@@ -33,19 +33,21 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 ### 3.4 Multiplayer-ready architecture
 
 - Worlds and important entities use stable identifiers.
-- State changes are explicit and serializable.
+- State changes are explicit, serializable commands.
+- Commands include a world ID, actor ID, sequence, base revision, operation kind, and payload.
+- A future authority assigns revisions and rejects stale commands; duplicate command IDs are idempotent.
 - Simulation rules are separate from presentation and local input.
-- Authority and conflict resolution must be designed before network transport.
 - No paid server or external backend is assumed.
 
 ## 4. Current prototype acceptance
 
-- Godot recognizes the project and imports scripts.
-- The main scene generates a seeded 32×32 terrain.
-- Repeated generation with the same seed and state yields the same terrain.
-- Height edits are stored separately from the generated baseline.
-- Save/load restores the same seed, world ID, and edits.
-- Headless CI runs import and main-scene startup.
+- Godot recognizes and imports the project.
+- The main scene generates seeded terrain and deterministic entities.
+- Repeated generation with the same seed and state yields the same baseline.
+- Terrain and entity edits are serialized separately from generated baseline.
+- Save/load restores world identity, revision, and mutations.
+- Stale commands are rejected and duplicate commands do not apply twice.
+- Headless CI runs import, regression tests, and main-scene startup.
 
 ## 5. Non-goals until their stages
 
