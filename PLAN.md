@@ -2,7 +2,7 @@
 
 Workflow: **SPEC → PLAN → BUILD → TEST → REVIEW → SHIP**
 
-The owner has authorized continuous implementation within the approved product direction. This plan remains staged so each subsystem can be validated before the next is layered on.
+The owner has authorized continuous implementation within the approved product direction. Work remains staged for validation and safe delivery.
 
 ## Stage 1 — Foundation
 
@@ -27,28 +27,29 @@ The owner has authorized continuous implementation within the approved product d
 
 - [x] World clock and bounded day/night cycle.
 - [x] Persist simulation time with world state.
-- [x] Basic touch-friendly terrain edit and save buttons.
-- [x] Deterministic procedural tree placement with stable IDs.
-- [x] Persist player-planted and player-removed trees.
+- [x] Touch-friendly terrain editing and save controls.
+- [x] Deterministic procedural tree placement and persistent entity mutations.
 - [x] Touch drag camera pan and pinch zoom.
-- [ ] Run the updated entity lifecycle regression suite.
 - [ ] Add simple growth, resource, or environmental interactions.
 - [ ] Add player avatar and character controller.
 - [ ] Profile generation and simulation cost.
 
 ## Stage 4 — Multiplayer readiness
 
-- [x] Stable world identifier and serializable state foundation.
+- [x] Stable world identifier and serializable state.
 - [x] Entity identifiers and explicit entity mutations.
-- [ ] Define authority and conflict-resolution rules.
+- [x] Revisioned command envelope and authority-ready revision checks.
+- [x] Duplicate command protection and stale-revision rejection.
+- [x] Local edits routed through the command processor.
+- [ ] Run command protocol regression tests and full CI.
 - [ ] Add local multi-instance synchronization tests.
-- [ ] Only implement online transport after protocol design and infrastructure review; no paid hosting assumed.
+- [ ] Design transport and authentication separately; no paid hosting assumed.
 
 ## Stage 5 — Presentation and platform builds
 
 - [x] Basic generated terrain material, lighting, and day/night presentation.
 - [ ] Establish final stylized art direction and environment.
-- [ ] Add responsive UI and complete touch-first controls.
+- [ ] Complete touch-first controls and accessibility.
 - [ ] Create Android, Windows, and Linux export presets.
 - [ ] Run platform-specific builds and device tests.
 - [ ] Prepare release checklist and documentation.
