@@ -1,7 +1,7 @@
 extends RefCounted
 class_name WorldState
 
-const CURRENT_SCHEMA := 5
+const CURRENT_SCHEMA := 6
 
 var world_id: String
 var seed: int
@@ -9,6 +9,7 @@ var schema_version: int = CURRENT_SCHEMA
 var height_deltas: Dictionary = {}
 var world_time_seconds: float = 0.0
 var world_age_seconds: float = 0.0
+var player_position: Vector2 = Vector2.ZERO
 var removed_entity_ids: Array = []
 var custom_entities: Dictionary = {}
 var revision: int = 0
@@ -26,6 +27,7 @@ func to_dict() -> Dictionary:
 		"height_deltas": height_deltas.duplicate(true),
 		"world_time_seconds": world_time_seconds,
 		"world_age_seconds": world_age_seconds,
+		"player_position": [player_position.x, player_position.y],
 		"removed_entity_ids": removed_entity_ids.duplicate(true),
 		"custom_entities": custom_entities.duplicate(true),
 		"revision": revision,
@@ -38,6 +40,9 @@ static func from_dict(data: Dictionary) -> WorldState:
 	loaded.height_deltas = data.get("height_deltas", {}).duplicate(true)
 	loaded.world_time_seconds = float(data.get("world_time_seconds", 0.0))
 	loaded.world_age_seconds = float(data.get("world_age_seconds", 0.0))
+	var saved_position: Variant = data.get("player_position", [0.0, 0.0])
+	if saved_position is Array and saved_position.size() >= 2:
+		loaded.player_position = Vector2(float(saved_position[0]), float(saved_position[1]))
 	loaded.removed_entity_ids = data.get("removed_entity_ids", []).duplicate(true)
 	loaded.custom_entities = data.get("custom_entities", {}).duplicate(true)
 	loaded.revision = int(data.get("revision", 0))

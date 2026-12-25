@@ -20,26 +20,26 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Deterministic terrain generation.
 - [x] Separate generated baseline from persisted terrain mutations.
 - [x] Local save/load using `user://` with backup-assisted replacement.
-- [x] Version 1 save migration defaults.
+- [x] Save migrations through schema v5.
 - [x] Automated deterministic terrain and save/load regression suite passed in CI.
 
 ## Stage 3 — Simulation and interaction
 
-- [x] World clock and bounded day/night cycle.
+- [x] World clock, day/night cycle, and four seasons.
 - [x] Persist simulation time and total world age.
 - [x] Periodic autosave.
-- [x] Touch-friendly terrain editing and save controls.
-- [x] Deterministic procedural tree placement and persistent entity mutations.
-- [x] Touch drag camera pan and pinch zoom.
-- [x] Four-season cycle and seasonal tree colors.
-- [x] Growth scaling for procedural and player-planted trees.
-- [ ] Run the updated seasonal growth regression suite.
-- [ ] Add player avatar and character controller.
-- [ ] Add richer environment interactions and profile performance.
+- [x] Deterministic procedural trees and persistent entity mutations.
+- [x] Seasonal tree colors and scale-based growth.
+- [x] Touch-friendly terrain/entity editing and camera controls.
+- [x] Terrain-aware player capsule with WASD and on-screen directional controls.
+- [x] Persist player position in save schema v6.
+- [ ] Run player movement and save/restore regression suite.
+- [ ] Add full physics/collision, jumping, and player interaction.
+- [ ] Profile generation and simulation cost.
 
 ## Stage 4 — Multiplayer readiness
 
-- [x] Stable world identifier and serializable state.
+- [x] Stable world identity and serializable state.
 - [x] Entity identifiers and explicit entity mutations.
 - [x] Revisioned command envelope and authority-ready revision checks.
 - [x] Duplicate command protection and stale-revision rejection.
@@ -50,7 +50,7 @@ The owner has authorized continuous implementation within the approved product d
 
 ## Stage 5 — Presentation and platform builds
 
-- [x] Basic generated terrain material, lighting, and day/night presentation.
+- [x] Basic generated terrain, lighting, seasons, and player representation.
 - [ ] Establish final stylized art direction and environment.
 - [ ] Complete touch-first controls and accessibility.
 - [ ] Create Android, Windows, and Linux export presets.

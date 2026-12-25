@@ -7,14 +7,17 @@ const SimulationScript = preload("res://scripts/world_simulation.gd")
 const EntitySystemScript = preload("res://scripts/world_entity_system.gd")
 const CommandScript = preload("res://scripts/world_command.gd")
 const CommandProcessorScript = preload("res://scripts/world_command_processor.gd")
+const PlayerScript = preload("res://scripts/player_controller.gd")
 
 var world_state
 var save_manager
 var world_generator
 var entity_system
+var player
 var simulation
 var sun_light: DirectionalLight3D
 var world_camera: Camera3D
+var camera_offset := Vector3(0, 19, 23)
 var selected_cell := Vector2i(16, 16)
 var status_label: Label
 var last_season_index := -1
@@ -34,12 +37,19 @@ func _ready() -> void:
 	last_season_index = simulation.get_season_index()
 	_setup_scene()
 	_rebuild_world()
+	player.position.x = world_state.player_position.x
+	player.position.z = world_state.player_position.y
+	player.snap_to_terrain(world_generator, world_state.height_deltas)
+	world_camera.position = player.position + camera_offset
 	_update_hud()
 
 func _process(delta: float) -> void:
 	simulation.advance(delta)
 	world_state.world_time_seconds = simulation.world_time_seconds
 	world_state.world_age_seconds = simulation.world_age_seconds
+	player.tick(delta, world_generator, world_state.height_deltas)
+	world_state.player_position = Vector2(player.position.x, player.position.z)
+	world_camera.position = player.position + camera_offset
 	var current_season := simulation.get_season_index()
 	if current_season != last_season_index:
 		last_season_index = current_season
@@ -59,7 +69,7 @@ func _setup_scene() -> void:
 	add_child(sun_light)
 
 	world_camera = Camera3D.new()
-	world_camera.position = Vector3(0, 19, 23)
+	world_camera.position = camera_offset
 	world_camera.rotation_degrees = Vector3(-38, 0, 0)
 	world_camera.current = true
 	add_child(world_camera)
@@ -67,6 +77,9 @@ func _setup_scene() -> void:
 	world_generator = GeneratorScript.new()
 	world_generator.name = "WorldGenerator"
 	add_child(world_generator)
+	player = PlayerScript.new()
+	player.name = "Player"
+	add_child(player)
 	entity_system = EntitySystemScript.new()
 	entity_system.name = "WorldEntities"
 	add_child(entity_system)
@@ -86,7 +99,7 @@ func _setup_scene() -> void:
 	status_label = Label.new()
 	column.add_child(status_label)
 	var help := Label.new()
-	help.text = "Drag: move view   •   Pinch/wheel: zoom   •   Arrows: select"
+	help.text = "WASD / pad: move   •   Drag: pan   •   Pinch/wheel: zoom"
 	column.add_child(help)
 	var terrain_controls := HBoxContainer.new()
 	column.add_child(terrain_controls)
@@ -97,6 +110,30 @@ func _setup_scene() -> void:
 	_add_button(entity_controls, "Plant tree", _plant_tree)
 	_add_button(entity_controls, "Remove tree", _remove_tree)
 	_add_button(entity_controls, "Save", _save_world)
+	var movement_pad := VBoxContainer.new()
+	column.add_child(movement_pad)
+	var top_row := HBoxContainer.new()
+	movement_pad.add_child(top_row)
+	var top_spacer := Control.new()
+	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(top_spacer)
+	_add_move_button(top_row, "▲", Vector2(0, -1))
+	var top_spacer_right := Control.new()
+	top_spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(top_spacer_right)
+	var middle_row := HBoxContainer.new()
+	movement_pad.add_child(middle_row)
+	_add_move_button(middle_row, "◀", Vector2(-1, 0))
+	_add_move_button(middle_row, "▼", Vector2(0, 1))
+	_add_move_button(middle_row, "▶", Vector2(1, 0))
+
+func _add_move_button(parent: HBoxContainer, caption: String, direction: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(56, 44)
+	button.button_down.connect(func(): player.set_touch_direction(direction))
+	button.button_up.connect(func(): player.set_touch_direction(Vector2.ZERO))
+	parent.add_child(button)
 
 func _add_button(parent: HBoxContainer, caption: String, action: Callable) -> void:
 	var button := Button.new()
@@ -135,14 +172,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	_update_hud()
 
 func _pan_camera(relative: Vector2) -> void:
-	world_camera.position.x = clampf(world_camera.position.x - relative.x * 0.025, -24.0, 24.0)
-	world_camera.position.z = clampf(world_camera.position.z + relative.y * 0.025, 8.0, 38.0)
+	camera_offset.x = clampf(camera_offset.x - relative.x * 0.025, -24.0, 24.0)
+	camera_offset.z = clampf(camera_offset.z + relative.y * 0.025, 8.0, 38.0)
 
 func _zoom_camera(scale: float) -> void:
 	var zoom_scale := clampf(scale, 0.88, 1.12)
-	world_camera.position *= zoom_scale
-	world_camera.position.y = clampf(world_camera.position.y, 10.0, 32.0)
-	world_camera.position.z = clampf(world_camera.position.z, 12.0, 38.0)
+	camera_offset *= zoom_scale
+	camera_offset.y = clampf(camera_offset.y, 10.0, 32.0)
+	camera_offset.z = clampf(camera_offset.z, 12.0, 38.0)
 
 func _change_selected_height(amount: float) -> void:
 	var key := "%d:%d" % [selected_cell.x, selected_cell.y]
@@ -205,6 +242,7 @@ func _rebuild_world() -> void:
 func _save_world() -> void:
 	world_state.world_time_seconds = simulation.world_time_seconds
 	world_state.world_age_seconds = simulation.world_age_seconds
+	world_state.player_position = Vector2(player.position.x, player.position.z)
 	var result: Error = save_manager.save_world(world_state)
 	if result == OK:
 		_set_status("Saved successfully")
@@ -215,9 +253,9 @@ func _save_world() -> void:
 func _update_hud() -> void:
 	if status_label == null:
 		return
-	status_label.text = "Seed: %d\nWorld: %s\nDay %d • %s • %s\nTile: %d, %d  •  Trees: %d  •  Rev: %d" % [
-		world_state.seed, world_state.world_id, simulation.get_day_number(), simulation.get_season_name(), simulation.get_clock_text(),
-		selected_cell.x, selected_cell.y, entity_system.get_entity_ids().size(), world_state.revision
+	status_label.text = "Seed: %d\nDay %d • %s • %s\nPlayer: %.1f, %.1f\nTile: %d, %d  •  Trees: %d  •  Rev: %d" % [
+		world_state.seed, simulation.get_day_number(), simulation.get_season_name(), simulation.get_clock_text(),
+		player.position.x, player.position.z, selected_cell.x, selected_cell.y, entity_system.get_entity_ids().size(), world_state.revision
 	]
 
 func _set_status(message: String) -> void:
