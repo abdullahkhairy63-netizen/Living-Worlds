@@ -60,14 +60,15 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 - Harvesting removes a nearby tree and increments wood exactly once.
 - Fence construction consumes two wood and persists the structure.
 - Stale commands are rejected and duplicate commands do not apply twice.
-- Headless CI runs import, regression tests, and main-scene startup.
+- Headless CI runs import, regression tests, main-scene startup, and platform exports.
 
 ## 5. Non-goals until their stages
 
 - No production-scale world streaming or infinite-world claim.
 - No online accounts, matchmaking, chat, or hosted servers.
 - No monetization, ads, paid infrastructure, or external runtime backend.
-- No claim of Android/Windows/Linux export support before actual builds and device tests.
+- Android release signing remains owner-controlled.
+- No claim of platform support until export and device tests pass.
 - No license choice on behalf of the project owner.
 
 ## 6. Quality requirements
