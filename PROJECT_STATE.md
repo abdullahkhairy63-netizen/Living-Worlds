@@ -34,8 +34,7 @@ The project owner has authorized continued implementation without pausing for ea
 - [x] Backup-assisted save replacement and schema v1-to-v2 default migration.
 - [x] Day/night time simulation persisted with the world.
 - [x] Keyboard and on-screen raise/lower/save controls.
-- [x] GitHub Actions workflow for headless import, regression tests, and startup.
-- [ ] Confirm latest regression-test workflow result.
+- [x] GitHub Actions headless import, regression tests, and startup all passed on commit `94ccaec`.
 - [ ] Verify visuals and runtime behavior in the Godot editor.
 - [ ] Validate Android, Windows, and Linux exports on real toolchains/devices.
 
@@ -51,10 +50,10 @@ The project owner has authorized continued implementation without pausing for ea
 ## Known limitations
 
 - This is a prototype, not a finished sandbox game.
-- There is no player avatar, touch camera navigation, entity ecosystem, or full gameplay loop yet.
+- There is no player avatar, touch camera navigation, or entity ecosystem yet.
 - Day/night currently changes directional light and clock only; it is not a full weather or climate simulation.
 - Multiplayer networking and online hosting are not implemented.
-- CI has previously passed project import and main-scene startup on an earlier world-core commit; the latest regression suite is still running.
+- CI passed Godot 4.3 project import, regression tests, and main-scene startup. Visual and device validation remains outstanding.
 - The license placeholder remains until the owner chooses a license.
 
 ## Change log
