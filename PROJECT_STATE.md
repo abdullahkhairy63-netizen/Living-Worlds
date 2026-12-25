@@ -3,8 +3,8 @@
 **Project:** Living Worlds  
 **Engine:** Godot 4.3-compatible  
 **Targets:** Android, Windows, Linux  
-**Active stage:** World core prototype  
-**Working branch:** `world-core`  
+**Active stage:** Ecosystem prototype  
+**Working branch:** `ecosystem`  
 **Base branch:** `main`
 
 ## Approved direction
@@ -18,30 +18,33 @@
 
 The project owner has authorized continued implementation without pausing for each stage review. Continue through the planned project work where repository/tool permissions allow. Do not purchase services, add paid infrastructure, expose or rotate credentials, alter signing keys, or choose a legal license on the owner's behalf.
 
-## Completed foundation
+## Completed foundation and world core
 
-- [x] Repository README, specification, plan, and project state.
-- [x] Godot project configuration and main scene.
-- [x] Repository ignore rules.
+- [x] Repository documentation, Godot project, and ignore rules.
 - [x] Foundation merged into `main` through PR #1.
-
-## World core prototype
-
 - [x] Deterministic 32×32 terrain generator driven by a world seed.
 - [x] Stable world identifier and schema-versioned serializable state.
-- [x] Local save/load using Godot `user://` storage.
+- [x] Local save/load using Godot `user://` with backup-assisted replacement.
+- [x] Schema v1/v2 data defaults and schema v3 entity fields.
 - [x] Terrain height edits stored separately from generated baseline.
-- [x] Backup-assisted save replacement and schema v1-to-v2 default migration.
 - [x] Day/night time simulation persisted with the world.
-- [x] Keyboard and on-screen raise/lower/save controls.
-- [x] GitHub Actions headless import, regression tests, and startup all passed on commit `94ccaec`.
-- [ ] Verify visuals and runtime behavior in the Godot editor.
-- [ ] Validate Android, Windows, and Linux exports on real toolchains/devices.
+- [x] Keyboard and on-screen terrain edit/save controls.
+- [x] Godot 4.3 headless import, regression suite, and main-scene startup passed in CI on the prior world-core revision.
+
+## Ecosystem prototype in progress
+
+- [x] Deterministic procedural tree placement from the world seed.
+- [x] Stable tree identifiers within each world.
+- [x] Persist removal of generated trees.
+- [x] Persist player-planted trees.
+- [x] Align tree placement to generated and edited terrain height.
+- [ ] Add entity lifecycle tests and run the updated CI suite.
+- [ ] Add more environment interactions and simple ecology rules.
 
 ## Architecture decisions
 
-1. The seed deterministically reconstructs the baseline terrain.
-2. Player changes are stored separately as keyed height deltas.
+1. The seed deterministically reconstructs baseline terrain and baseline entities.
+2. Player changes are stored separately as keyed terrain deltas and entity mutations.
 3. Save files carry a schema version, stable world identifier, and simulation time.
 4. Runtime data is written to `user://`, never to the exported read-only project.
 5. Multiplayer readiness means stable IDs and serializable state; no hosted service is assumed.
@@ -50,13 +53,15 @@ The project owner has authorized continued implementation without pausing for ea
 ## Known limitations
 
 - This is a prototype, not a finished sandbox game.
-- There is no player avatar, touch camera navigation, or entity ecosystem yet.
-- Day/night currently changes directional light and clock only; it is not a full weather or climate simulation.
+- There is no player avatar or touch camera navigation yet.
+- Tree visuals are simple procedural primitives; no animation, growth, or ecological simulation yet.
+- Day/night changes directional light and clock only; it is not full weather or climate.
 - Multiplayer networking and online hosting are not implemented.
-- CI passed Godot 4.3 project import, regression tests, and main-scene startup. Visual and device validation remains outstanding.
+- Android, Windows, and Linux exports still need real toolchain/device validation.
 - The license placeholder remains until the owner chooses a license.
 
 ## Change log
 
 - 2026-12-26: Foundation initialized and merged to `main`.
-- 2026-12-26: Added deterministic terrain, local persistence, day/night cycle, touch edit controls, save recovery, regression tests, and CI workflow on `world-core`.
+- 2026-12-26: Added deterministic terrain, local persistence, day/night, touch edit controls, save recovery, regression tests, and CI.
+- 2026-12-26: Added deterministic trees and persistent entity mutations on `ecosystem`.
