@@ -31,6 +31,7 @@ func load_world() -> Dictionary:
 	if not parsed is Dictionary:
 		return {"ok": false, "reason": "invalid_format"}
 	var version := int(parsed.get("schema_version", 0))
-	if version != WorldState.CURRENT_SCHEMA:
+	if version < 1 or version > WorldState.CURRENT_SCHEMA:
 		return {"ok": false, "reason": "unsupported_version", "version": version}
+	# Version 1 did not store world time; from_dict supplies a safe default.
 	return {"ok": true, "state": WorldState.from_dict(parsed)}
