@@ -4,10 +4,12 @@ const WorldStateScript = preload("res://scripts/world_state.gd")
 const SaveManagerScript = preload("res://scripts/world_save_manager.gd")
 const GeneratorScript = preload("res://scripts/world_generator.gd")
 const SimulationScript = preload("res://scripts/world_simulation.gd")
+const EntitySystemScript = preload("res://scripts/world_entity_system.gd")
 
 var world_state
 var save_manager
 var world_generator
+var entity_system
 var simulation
 var sun_light: DirectionalLight3D
 var selected_cell := Vector2i(16, 16)
@@ -49,6 +51,9 @@ func _setup_scene() -> void:
 	world_generator = GeneratorScript.new()
 	world_generator.name = "WorldGenerator"
 	add_child(world_generator)
+	entity_system = EntitySystemScript.new()
+	entity_system.name = "WorldEntities"
+	add_child(entity_system)
 
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
@@ -65,13 +70,17 @@ func _setup_scene() -> void:
 	status_label = Label.new()
 	column.add_child(status_label)
 	var help := Label.new()
-	help.text = "Arrows: select   •   +/-: edit   •   Ctrl+S: save"
+	help.text = "Arrows: select tile   •   +/-: edit height"
 	column.add_child(help)
-	var controls := HBoxContainer.new()
-	column.add_child(controls)
-	_add_button(controls, "Raise", func(): _change_selected_height(0.35))
-	_add_button(controls, "Lower", func(): _change_selected_height(-0.35))
-	_add_button(controls, "Save", _save_world)
+	var terrain_controls := HBoxContainer.new()
+	column.add_child(terrain_controls)
+	_add_button(terrain_controls, "Raise", func(): _change_selected_height(0.35))
+	_add_button(terrain_controls, "Lower", func(): _change_selected_height(-0.35))
+	var entity_controls := HBoxContainer.new()
+	column.add_child(entity_controls)
+	_add_button(entity_controls, "Plant tree", _plant_tree)
+	_add_button(entity_controls, "Remove tree", _remove_tree)
+	_add_button(entity_controls, "Save", _save_world)
 
 func _add_button(parent: HBoxContainer, caption: String, action: Callable) -> void:
 	var button := Button.new()
@@ -109,8 +118,41 @@ func _change_selected_height(amount: float) -> void:
 	_save_world()
 	_update_hud()
 
+func _plant_tree() -> void:
+	var existing_id := entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
+	if not existing_id.is_empty():
+		_set_status("This tile already has a tree")
+		return
+	var entity_id := "placed-tree-%d-%d-%d" % [world_state.seed, selected_cell.x, selected_cell.y]
+	world_state.custom_entities[entity_id] = {"x": selected_cell.x, "z": selected_cell.y}
+	world_state.removed_entity_ids.erase(entity_id)
+	_rebuild_world()
+	_save_world()
+	_update_hud()
+
+func _remove_tree() -> void:
+	var entity_id := entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
+	if entity_id.is_empty():
+		_set_status("No tree near the selected tile")
+		return
+	if world_state.custom_entities.has(entity_id):
+		world_state.custom_entities.erase(entity_id)
+	else:
+		if not world_state.removed_entity_ids.has(entity_id):
+			world_state.removed_entity_ids.append(entity_id)
+	_rebuild_world()
+	_save_world()
+	_update_hud()
+
 func _rebuild_world() -> void:
 	world_generator.generate(world_state.seed, world_state.height_deltas)
+	entity_system.rebuild(
+		world_state.seed,
+		world_state.removed_entity_ids,
+		world_state.custom_entities,
+		world_generator,
+		world_state.height_deltas
+	)
 
 func _save_world() -> void:
 	world_state.world_time_seconds = simulation.world_time_seconds
@@ -124,9 +166,9 @@ func _save_world() -> void:
 func _update_hud() -> void:
 	if status_label == null:
 		return
-	status_label.text = "Seed: %d\nWorld: %s\nTime: %s\nTile: %d, %d  •  Changes: %d" % [
+	status_label.text = "Seed: %d\nWorld: %s\nTime: %s\nTile: %d, %d  •  Trees: %d" % [
 		world_state.seed, world_state.world_id, simulation.get_clock_text(),
-		selected_cell.x, selected_cell.y, world_state.height_deltas.size()
+		selected_cell.x, selected_cell.y, entity_system.get_entity_ids().size()
 	]
 
 func _set_status(message: String) -> void:
