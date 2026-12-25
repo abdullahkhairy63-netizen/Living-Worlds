@@ -1,7 +1,7 @@
 extends RefCounted
 class_name WorldState
 
-const CURRENT_SCHEMA := 6
+const CURRENT_SCHEMA := 7
 
 var world_id: String
 var seed: int
@@ -14,6 +14,7 @@ var removed_entity_ids: Array = []
 var custom_entities: Dictionary = {}
 var revision: int = 0
 var applied_command_ids: Array = []
+var inventory: Dictionary = {"wood": 0}
 
 func _init(p_seed: int = 0, p_world_id: String = "") -> void:
 	seed = p_seed
@@ -31,7 +32,8 @@ func to_dict() -> Dictionary:
 		"removed_entity_ids": removed_entity_ids.duplicate(true),
 		"custom_entities": custom_entities.duplicate(true),
 		"revision": revision,
-		"applied_command_ids": applied_command_ids.duplicate(true)
+		"applied_command_ids": applied_command_ids.duplicate(true),
+		"inventory": inventory.duplicate(true)
 	}
 
 static func from_dict(data: Dictionary) -> WorldState:
@@ -47,6 +49,7 @@ static func from_dict(data: Dictionary) -> WorldState:
 	loaded.custom_entities = data.get("custom_entities", {}).duplicate(true)
 	loaded.revision = int(data.get("revision", 0))
 	loaded.applied_command_ids = data.get("applied_command_ids", []).duplicate(true)
+	loaded.inventory = data.get("inventory", {"wood": 0}).duplicate(true)
 	return loaded
 
 func _make_world_id(value: int) -> String:

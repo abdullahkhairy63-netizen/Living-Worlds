@@ -25,18 +25,19 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 
 ### 3.3 Persistent simulation
 
-- Save world identity, seed, schema version, daily time, world age, player position, and meaningful mutations.
+- Save world identity, seed, schema version, daily time, world age, player position, inventory, and meaningful mutations.
 - Loading reconstructs the baseline and reapplies saved changes.
 - Save data is versioned for future migration.
 - Runtime persistence uses Godot's `user://` storage.
 - The prototype includes day/night and four seasons; world age is distinct from the repeating daily clock.
 
-### 3.4 Player interaction
+### 3.4 Player interaction and resources
 
 - A terrain-aware player representation moves across the bounded world.
 - Keyboard and touch directional controls use the same movement logic.
 - Camera pan and zoom are supported on touch and desktop.
-- Player position is persisted with the world.
+- Player position and inventory are persisted with the world.
+- Nearby trees can be harvested into wood through revisioned world commands.
 
 ### 3.5 Multiplayer-ready architecture
 
@@ -53,8 +54,9 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 - The main scene generates seeded terrain and deterministic entities.
 - Repeated generation with the same seed and state yields the same baseline.
 - Terrain and entity edits are serialized separately from generated baseline.
-- Save/load restores world identity, revision, world age, player position, and mutations.
+- Save/load restores world identity, revision, world age, player position, inventory, and mutations.
 - Player movement follows generated terrain height and works with keyboard/touch input.
+- Harvesting removes a nearby tree and increments wood exactly once.
 - Stale commands are rejected and duplicate commands do not apply twice.
 - Headless CI runs import, regression tests, and main-scene startup.
 

@@ -2,7 +2,7 @@
 
 Workflow: **SPEC → PLAN → BUILD → TEST → REVIEW → SHIP**
 
-The owner has authorized continuous implementation within the approved product direction. Work remains staged for validation and safe delivery.
+The owner has authorized continued implementation within the approved product direction. Work remains staged for validation and safe delivery.
 
 ## Stage 1 — Foundation
 
@@ -20,7 +20,7 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Deterministic terrain generation.
 - [x] Separate generated baseline from persisted terrain mutations.
 - [x] Local save/load using `user://` with backup-assisted replacement.
-- [x] Save migrations through schema v5.
+- [x] Save migrations through schema v6.
 - [x] Automated deterministic terrain and save/load regression suite passed in CI.
 
 ## Stage 3 — Simulation and interaction
@@ -32,8 +32,10 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Seasonal tree colors and scale-based growth.
 - [x] Touch-friendly terrain/entity editing and camera controls.
 - [x] Terrain-aware player capsule with WASD and on-screen directional controls.
-- [x] Persist player position in save schema v6.
-- [ ] Run player movement and save/restore regression suite.
+- [x] Persist player position.
+- [x] Harvest nearby trees into a saved wood inventory.
+- [ ] Run resource-loop regression tests.
+- [ ] Add crafting or building use for wood.
 - [ ] Add full physics/collision, jumping, and player interaction.
 - [ ] Profile generation and simulation cost.
 
@@ -43,7 +45,7 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Entity identifiers and explicit entity mutations.
 - [x] Revisioned command envelope and authority-ready revision checks.
 - [x] Duplicate command protection and stale-revision rejection.
-- [x] Local edits routed through the command processor.
+- [x] Local edits and harvesting routed through the command processor.
 - [x] Command protocol regression suite passed in CI.
 - [ ] Add local multi-instance synchronization tests.
 - [ ] Design transport and authentication separately; no paid hosting assumed.

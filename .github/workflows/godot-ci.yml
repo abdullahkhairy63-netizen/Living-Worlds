@@ -2,7 +2,7 @@ name: Godot CI
 
 on:
   push:
-    branches: [main, world-core, ecosystem, command-protocol, ecology, player-controller]
+    branches: [main, world-core, ecosystem, command-protocol, ecology, player-controller, resource-loop]
   pull_request:
     branches: [main]
 
