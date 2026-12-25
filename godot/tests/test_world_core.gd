@@ -5,6 +5,8 @@ const SaveManagerScript = preload("res://scripts/world_save_manager.gd")
 const GeneratorScript = preload("res://scripts/world_generator.gd")
 const SimulationScript = preload("res://scripts/world_simulation.gd")
 const EntitySystemScript = preload("res://scripts/world_entity_system.gd")
+const CommandScript = preload("res://scripts/world_command.gd")
+const CommandProcessorScript = preload("res://scripts/world_command_processor.gd")
 
 var failures := 0
 
@@ -59,6 +61,52 @@ func _run_tests() -> void:
 			_check(migrated["state"].schema_version == WorldStateScript.CURRENT_SCHEMA, "migrate save schema")
 			_check(is_zero_approx(migrated["state"].world_time_seconds), "default missing world time")
 			_check(save_manager.save_world(migrated["state"]) == OK, "rewrite migrated save")
+
+	var command_state = WorldStateScript.new(9876, "command-world")
+	var terrain_command = CommandScript.new(
+		command_state.world_id, "tester", 1, "terrain_height_set",
+		{"x": 3, "z": 4, "delta": 1.25}, 0
+	)
+	var command_round_trip = CommandScript.from_dict(terrain_command.to_dict())
+	_check(command_round_trip.command_id == terrain_command.command_id, "command serialization")
+	var accepted = CommandProcessorScript.apply(command_state, terrain_command)
+	_check(accepted.get("accepted", false), "accept valid world command")
+	_check(command_state.revision == 1, "increment world revision")
+	_check(is_equal_approx(float(command_state.height_deltas.get("3:4", 0.0)), 1.25), "apply terrain command")
+	var duplicate = CommandProcessorScript.apply(command_state, terrain_command)
+	_check(duplicate.get("duplicate", false), "deduplicate repeated command")
+	_check(command_state.revision == 1, "duplicate does not increment revision")
+	var stale_command = CommandScript.new(
+		command_state.world_id, "other-client", 2, "terrain_height_set",
+		{"x": 3, "z": 4, "delta": 2.0}, 0
+	)
+	var conflict = CommandProcessorScript.apply(command_state, stale_command)
+	_check(not conflict.get("accepted", false), "reject stale revision")
+	_check(conflict.get("reason", "") == "revision_conflict", "report revision conflict")
+	var plant_command = CommandScript.new(
+		command_state.world_id, "tester", 2, "entity_plant",
+		{"entity_id": "tree-command-test", "x": 8, "z": 9}, 1
+	)
+	var planted = CommandProcessorScript.apply(command_state, plant_command)
+	_check(planted.get("accepted", false), "accept entity plant command")
+	_check(command_state.custom_entities.has("tree-command-test"), "store planted entity command")
+	var remove_command = CommandScript.new(
+		command_state.world_id, "tester", 3, "entity_remove",
+		{"entity_id": "tree-command-test"}, 2
+	)
+	var removed = CommandProcessorScript.apply(command_state, remove_command)
+	_check(removed.get("accepted", false), "accept entity remove command")
+	_check(not command_state.custom_entities.has("tree-command-test"), "remove planted entity command")
+	_check(command_state.revision == 3, "advance revision for entity command")
+	var command_state_restored = WorldStateScript.from_dict(command_state.to_dict())
+	_check(command_state_restored.revision == 3, "serialize world revision")
+	_check(command_state_restored.applied_command_ids.size() == 3, "serialize applied command IDs")
+	_check(save_manager.save_world(command_state) == OK, "save command revision state")
+	var command_state_loaded: Dictionary = save_manager.load_world()
+	_check(command_state_loaded.get("ok", false), "load command revision state")
+	if command_state_loaded.get("ok", false):
+		_check(command_state_loaded["state"].revision == 3, "persist world revision")
+		_check(command_state_loaded["state"].applied_command_ids.size() == 3, "persist command deduplication IDs")
 
 	var simulation = SimulationScript.new()
 	simulation.world_time_seconds = 239.0
