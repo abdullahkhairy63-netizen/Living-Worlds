@@ -1,36 +1,42 @@
 # Living Worlds
 
-**Living Worlds** is a stylized 3D sandbox focused on persistent, evolving worlds.
+A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Linux.
 
-The project is built with **Godot 4** and targets **Android, Windows, and Linux**.
+## Current prototype
+
+- Deterministic 32×32 terrain generated from a world seed.
+- Stable world identity and versioned world-state storage.
+- Terrain edits saved locally in Godot's `user://` directory, with backup-assisted replacement.
+- Day/night cycle with a visible clock and changing sunlight.
+- On-screen Raise, Lower, and Save buttons, plus keyboard editing controls.
+- Headless import, regression, and startup checks through GitHub Actions.
 
 ## Core direction
 
-- **Stylized 3D** presentation.
-- **Hybrid world simulation:** procedural generation creates the initial world; saved state preserves meaningful player and simulation changes.
-- **Multiplayer-ready foundation:** world identity, ownership boundaries, and simulation systems are designed so networking can be added without replacing the core architecture.
-- **Persistence-first:** generated content is reproducible from a world seed, while player-made changes are stored separately.
+- Stylized 3D presentation designed with mobile constraints in mind.
+- Hybrid world model: procedural baseline plus separately persisted changes.
+- Multiplayer-ready data boundaries and stable identifiers; online multiplayer is not yet implemented.
+- No paid backend, hosted server, ads, or external runtime service.
 
 ## Repository layout
 
-- `docs/` — project specification and development plan.
-- `godot/` — Godot project and its starter scene.
-- `PROJECT_STATE.md` — current scope, progress, and decisions.
+- `godot/` — Godot project, scenes, scripts, and regression tests.
+- `SPEC.md` — product and architecture requirements.
+- `PLAN.md` — staged development roadmap.
+- `PROJECT_STATE.md` — current progress, decisions, and validation status.
+- `.github/workflows/` — automated Godot validation.
 
-## Getting started
+## Run locally
 
-1. Install Godot 4 (Forward+ or Mobile renderer as appropriate for your device).
-2. Open `godot/project.godot` in the Godot editor.
+1. Install Godot 4.3 or a compatible Godot 4 release.
+2. Open `godot/project.godot`.
 3. Run the main scene.
+4. Use the on-screen buttons or arrow keys and + / - to edit terrain. Changes are saved locally.
 
-## Project workflow
+## Workflow
 
-We use **SPEC → PLAN → BUILD → TEST → REVIEW → SHIP**. Work is delivered in bounded stages and reviewed before moving forward.
-
-## Current stage
-
-Foundation only. See [PROJECT_STATE.md](PROJECT_STATE.md), [SPEC.md](docs/SPEC.md), and [PLAN.md](docs/PLAN.md).
+We use **SPEC → PLAN → BUILD → TEST → REVIEW → SHIP**. The project owner has authorized continued implementation within the existing project direction. Paid infrastructure, credentials, signing keys, and legal licensing choices remain outside automatic changes.
 
 ## License
 
-The project license is documented in [LICENSE](LICENSE).
+No reuse license has been selected yet. See `LICENSE`.

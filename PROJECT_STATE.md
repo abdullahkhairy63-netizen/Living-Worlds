@@ -1,44 +1,62 @@
 # Project State
 
 **Project:** Living Worlds  
-**Engine:** Godot 4  
+**Engine:** Godot 4.3-compatible  
 **Targets:** Android, Windows, Linux  
-**Active stage:** Foundation  
-**Working branch:** `foundation`
+**Active stage:** World core prototype  
+**Working branch:** `world-core`  
+**Base branch:** `main`
 
 ## Approved direction
 
 - Stylized 3D art direction.
-- Hybrid world model: procedural generation plus durable persistence of meaningful changes.
-- Multiplayer-ready architecture from the foundation stage; no multiplayer gameplay implementation yet.
-- Cross-platform project structure for Android, Windows, and Linux.
+- Hybrid world model: deterministic procedural generation plus durable persistence of meaningful changes.
+- Multiplayer-ready architecture with stable world identity and serializable state; online networking is a later implementation task.
+- Cross-platform structure for Android, Windows, and Linux, with mobile performance as a constraint.
 
-## Stage boundary
+## Authorization and boundaries
 
-The previous approval authorizes **Foundation only**. Do not begin feature implementation, multiplayer networking, content systems, or later production stages until the user explicitly approves the next stage.
+The project owner has authorized continued implementation without pausing for each stage review. Continue through the planned project work where repository/tool permissions allow. Do not purchase services, add paid infrastructure, expose or rotate credentials, alter signing keys, or choose a legal license on the owner's behalf.
 
-## Foundation deliverables
+## Completed foundation
 
-- [x] Repository README.
-- [x] Project specification.
-- [x] Development plan.
-- [x] Godot starter project and main scene.
+- [x] Repository README, specification, plan, and project state.
+- [x] Godot project configuration and main scene.
 - [x] Repository ignore rules.
-- [ ] Select and approve an open-source license.
-- [ ] Open and run the project in Godot; editor/runtime validation remains pending.
+- [x] Foundation merged into `main` through PR #1.
+
+## World core prototype
+
+- [x] Deterministic 32×32 terrain generator driven by a world seed.
+- [x] Stable world identifier and schema-versioned serializable state.
+- [x] Local save/load using Godot `user://` storage.
+- [x] Terrain height edits stored separately from generated baseline.
+- [x] Backup-assisted save replacement and schema v1-to-v2 default migration.
+- [x] Day/night time simulation persisted with the world.
+- [x] Keyboard and on-screen raise/lower/save controls.
+- [x] GitHub Actions headless import, regression tests, and startup all passed on commit `94ccaec`.
+- [ ] Verify visuals and runtime behavior in the Godot editor.
+- [ ] Validate Android, Windows, and Linux exports on real toolchains/devices.
 
 ## Architecture decisions
 
-1. Procedural generation must be deterministic from a world seed.
-2. Generated baseline data and player-created changes must be separable.
-3. Persistent data belongs in Godot's `user://` storage, not in the read-only exported `res://` project.
-4. Multiplayer readiness means stable world identifiers and clear simulation boundaries, not a premature networking implementation.
-5. Platform-specific rendering and input must be validated before promising feature parity.
+1. The seed deterministically reconstructs the baseline terrain.
+2. Player changes are stored separately as keyed height deltas.
+3. Save files carry a schema version, stable world identifier, and simulation time.
+4. Runtime data is written to `user://`, never to the exported read-only project.
+5. Multiplayer readiness means stable IDs and serializable state; no hosted service is assumed.
+6. Keep generation bounded and lightweight for mobile.
 
-## Verification
+## Known limitations
 
-No Godot executable/editor run has been performed in this environment. The starter project is authored but still needs an actual Godot import and run test.
+- This is a prototype, not a finished sandbox game.
+- There is no player avatar, touch camera navigation, or entity ecosystem yet.
+- Day/night currently changes directional light and clock only; it is not a full weather or climate simulation.
+- Multiplayer networking and online hosting are not implemented.
+- CI passed Godot 4.3 project import, regression tests, and main-scene startup. Visual and device validation remains outstanding.
+- The license placeholder remains until the owner chooses a license.
 
 ## Change log
 
-- 2026-12-26: Initialized repository documentation and starter Godot project on `foundation`.
+- 2026-12-26: Foundation initialized and merged to `main`.
+- 2026-12-26: Added deterministic terrain, local persistence, day/night cycle, touch edit controls, save recovery, regression tests, and CI workflow on `world-core`.

@@ -1,0 +1,33 @@
+extends RefCounted
+class_name WorldState
+
+const CURRENT_SCHEMA := 2
+
+var world_id: String
+var seed: int
+var schema_version: int = CURRENT_SCHEMA
+var height_deltas: Dictionary = {}
+var world_time_seconds: float = 0.0
+
+func _init(p_seed: int = 0, p_world_id: String = "") -> void:
+	seed = p_seed
+	world_id = p_world_id if not p_world_id.is_empty() else _make_world_id(p_seed)
+
+func to_dict() -> Dictionary:
+	return {
+		"schema_version": CURRENT_SCHEMA,
+		"world_id": world_id,
+		"seed": seed,
+		"height_deltas": height_deltas.duplicate(true),
+		"world_time_seconds": world_time_seconds
+	}
+
+static func from_dict(data: Dictionary) -> WorldState:
+	var loaded := WorldState.new(int(data.get("seed", 0)), str(data.get("world_id", "")))
+	loaded.schema_version = CURRENT_SCHEMA
+	loaded.height_deltas = data.get("height_deltas", {}).duplicate(true)
+	loaded.world_time_seconds = float(data.get("world_time_seconds", 0.0))
+	return loaded
+
+func _make_world_id(value: int) -> String:
+	return "world-%d-%08x" % [value, absi(value * 7919)]
