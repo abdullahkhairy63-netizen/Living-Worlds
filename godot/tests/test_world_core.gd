@@ -28,6 +28,7 @@ func _run_tests() -> void:
 	state.inventory = {"wood": 3}
 	state.removed_entity_ids = ["wild-tree-01"]
 	state.custom_entities["placed-tree-test"] = {"x": 10, "z": 12, "planted_at_age": 120.0}
+	state.custom_entities["placed-fence-test"] = {"type": "fence", "x": 15, "z": 15, "built_at_age": 300.0}
 	var restored = WorldStateScript.from_dict(state.to_dict())
 	_check(restored.seed == state.seed, "world seed round trip")
 	_check(restored.world_id == state.world_id, "world ID round trip")
@@ -188,6 +189,7 @@ func _run_tests() -> void:
 	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	var entity_ids_first: Array = entity_system.get_entity_ids()
 	_check(entity_ids_first.size() > 0, "procedural entity placement")
+	_check(entity_system.get_entity_type("placed-fence-test") == "fence", "render persistent fence entity")
 	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	_check(entity_ids_first == entity_system.get_entity_ids(), "same seed creates same entity IDs")
 
