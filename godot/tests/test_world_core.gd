@@ -76,7 +76,6 @@ func _run_tests() -> void:
 
 	var entity_system = EntitySystemScript.new()
 	root.add_child(entity_system)
-	await process_frame
 	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas)
 	var entity_ids_first: Array = entity_system.get_entity_ids()
 	_check(entity_ids_first.size() > 0, "procedural entity placement")
