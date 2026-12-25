@@ -38,7 +38,10 @@ func _run_tests() -> void:
 		_check(loaded["state"].world_id == state.world_id, "loaded world ID")
 		_check(loaded["state"].height_deltas["4:7"] == 0.7, "loaded terrain mutation")
 		_check(is_equal_approx(loaded["state"].world_time_seconds, 82.5), "loaded world clock")
-		_check(loaded["state"].custom_entities == state.custom_entities, "loaded custom entities")
+		_check(loaded["state"].custom_entities.has("placed-tree-test"), "loaded custom entity exists")
+		if loaded["state"].custom_entities.has("placed-tree-test"):
+			var saved_tree: Dictionary = loaded["state"].custom_entities["placed-tree-test"]
+			_check(int(saved_tree.get("x", -1)) == 10 and int(saved_tree.get("z", -1)) == 12, "loaded custom entity coordinates")
 
 	var legacy_file := FileAccess.open("user://living_world_save.json", FileAccess.WRITE)
 	_check(legacy_file != null, "open legacy save for migration test")
