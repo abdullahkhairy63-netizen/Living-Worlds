@@ -3,10 +3,13 @@ extends Node3D
 const WorldStateScript = preload("res://scripts/world_state.gd")
 const SaveManagerScript = preload("res://scripts/world_save_manager.gd")
 const GeneratorScript = preload("res://scripts/world_generator.gd")
+const SimulationScript = preload("res://scripts/world_simulation.gd")
 
 var world_state
 var save_manager
 var world_generator
+var simulation
+var sun_light: DirectionalLight3D
 var selected_cell := Vector2i(16, 16)
 var status_label: Label
 
@@ -18,16 +21,24 @@ func _ready() -> void:
 	else:
 		var new_seed := int(Time.get_unix_time_from_system()) ^ randi()
 		world_state = WorldStateScript.new(new_seed)
-
+	simulation = SimulationScript.new()
+	simulation.world_time_seconds = world_state.world_time_seconds
 	_setup_scene()
 	_rebuild_world()
 	_update_hud()
 
+func _process(delta: float) -> void:
+	simulation.advance(delta)
+	world_state.world_time_seconds = simulation.world_time_seconds
+	var daylight: float = simulation.get_daylight()
+	sun_light.light_energy = lerpf(0.08, 1.2, daylight)
+	sun_light.rotation_degrees.x = lerpf(12.0, -55.0, daylight)
+
 func _setup_scene() -> void:
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-55, -25, 0)
-	light.light_energy = 1.15
-	add_child(light)
+	sun_light = DirectionalLight3D.new()
+	sun_light.rotation_degrees = Vector3(-55, -25, 0)
+	sun_light.light_energy = 1.15
+	add_child(sun_light)
 
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 19, 23)
@@ -54,8 +65,20 @@ func _setup_scene() -> void:
 	status_label = Label.new()
 	column.add_child(status_label)
 	var help := Label.new()
-	help.text = "Arrows: select tile   •   +/-: raise/lower   •   Ctrl+S: save"
+	help.text = "Arrows: select   •   +/-: edit   •   Ctrl+S: save"
 	column.add_child(help)
+	var controls := HBoxContainer.new()
+	column.add_child(controls)
+	_add_button(controls, "Raise", func(): _change_selected_height(0.35))
+	_add_button(controls, "Lower", func(): _change_selected_height(-0.35))
+	_add_button(controls, "Save", _save_world)
+
+func _add_button(parent: HBoxContainer, caption: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(action)
+	parent.add_child(button)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -84,23 +107,26 @@ func _change_selected_height(amount: float) -> void:
 		world_state.height_deltas[key] = updated
 	_rebuild_world()
 	_save_world()
+	_update_hud()
 
 func _rebuild_world() -> void:
 	world_generator.generate(world_state.seed, world_state.height_deltas)
 
 func _save_world() -> void:
+	world_state.world_time_seconds = simulation.world_time_seconds
 	var result: Error = save_manager.save_world(world_state)
 	if result == OK:
-		_set_status("Saved  •  %d changed tiles" % world_state.height_deltas.size())
+		_set_status("Saved successfully")
 	else:
 		_set_status("Save failed (error %d)" % result)
+	_update_hud()
 
 func _update_hud() -> void:
 	if status_label == null:
 		return
-	status_label.text = "Seed: %d\nWorld: %s\nSelected tile: %d, %d\nChanged tiles: %d" % [
-		world_state.seed, world_state.world_id, selected_cell.x, selected_cell.y,
-		world_state.height_deltas.size()
+	status_label.text = "Seed: %d\nWorld: %s\nTime: %s\nTile: %d, %d  •  Changes: %d" % [
+		world_state.seed, world_state.world_id, simulation.get_clock_text(),
+		selected_cell.x, selected_cell.y, world_state.height_deltas.size()
 	]
 
 func _set_status(message: String) -> void:
