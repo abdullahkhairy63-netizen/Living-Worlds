@@ -11,13 +11,14 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 - Day/night cycle with a visible clock and changing sunlight.
 - On-screen terrain/entity editing and save controls.
 - Touch drag to pan the camera and pinch to zoom; mouse wheel zoom on desktop.
+- Revisioned world commands with duplicate protection and stale-revision rejection.
 - Headless import, regression, and startup checks through GitHub Actions.
 
 ## Core direction
 
 - Stylized 3D presentation designed with mobile constraints in mind.
 - Hybrid world model: procedural baseline plus separately persisted player changes.
-- Multiplayer-ready data boundaries and stable identifiers; online multiplayer is not yet implemented.
+- Multiplayer-ready state and command boundaries; online multiplayer is not yet implemented.
 - No paid backend, hosted server, ads, or external runtime service.
 
 ## Repository layout
@@ -26,6 +27,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 - `SPEC.md` — product and architecture requirements.
 - `PLAN.md` — staged development roadmap.
 - `PROJECT_STATE.md` — current progress, decisions, and validation status.
+- `MULTIPLAYER_PROTOCOL.md` — local command and future authority rules.
 - `.github/workflows/` — automated Godot validation.
 
 ## Run locally
