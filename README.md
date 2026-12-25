@@ -7,8 +7,9 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 - Deterministic 32×32 terrain generated from a world seed.
 - Procedural trees with stable per-world IDs.
 - Plant and remove trees; changes persist between sessions.
-- Versioned local world saves with backup-assisted replacement.
-- Day/night cycle with a visible clock and changing sunlight.
+- Trees grow over world time and change color with the seasons.
+- Four-season cycle and day/night lighting with a visible clock.
+- Versioned local world saves with backup-assisted replacement and periodic autosave.
 - On-screen terrain/entity editing and save controls.
 - Touch drag to pan the camera and pinch to zoom; mouse wheel zoom on desktop.
 - Revisioned world commands with duplicate protection and stale-revision rejection.
@@ -35,7 +36,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 1. Install Godot 4.3 or a compatible Godot 4 release.
 2. Open `godot/project.godot`.
 3. Run the main scene.
-4. Use on-screen buttons to edit terrain and trees. Drag to pan the view and pinch to zoom. World edits persist locally.
+4. Use on-screen buttons to edit terrain and trees. Drag to pan the view and pinch to zoom. The world autosaves periodically.
 
 ## Workflow
 
