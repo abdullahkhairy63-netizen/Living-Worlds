@@ -64,6 +64,7 @@ func _run_tests() -> void:
 		if migrated.get("ok", false):
 			_check(migrated["state"].schema_version == WorldStateScript.CURRENT_SCHEMA, "migrate save schema")
 			_check(is_zero_approx(migrated["state"].world_time_seconds), "default missing world time")
+			_check(is_zero_approx(migrated["state"].world_age_seconds), "default missing world age")
 			_check(save_manager.save_world(migrated["state"]) == OK, "rewrite migrated save")
 
 	var command_state = WorldStateScript.new(9876, "command-world")
