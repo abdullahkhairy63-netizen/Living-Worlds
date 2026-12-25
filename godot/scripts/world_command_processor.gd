@@ -4,6 +4,8 @@ class_name WorldCommandProcessor
 const WORLD_SIZE := 32
 
 static func apply(state: WorldState, command: WorldCommand) -> Dictionary:
+	if command.actor_id.is_empty() or command.sequence <= 0 or command.command_id.is_empty():
+		return {"accepted": false, "reason": "invalid_command"}
 	if command.world_id != state.world_id:
 		return {"accepted": false, "reason": "wrong_world"}
 	if state.applied_command_ids.has(command.command_id):
@@ -17,32 +19,32 @@ static func apply(state: WorldState, command: WorldCommand) -> Dictionary:
 
 	match command.kind:
 		"terrain_height_set":
-			var x := int(command.payload.get("x", -1))
-			var z := int(command.payload.get("z", -1))
-			if not _valid_cell(x, z):
+			var terrain_x := int(command.payload.get("x", -1))
+			var terrain_z := int(command.payload.get("z", -1))
+			if not _valid_cell(terrain_x, terrain_z):
 				return {"accepted": false, "reason": "invalid_cell"}
 			var delta := clampf(float(command.payload.get("delta", 0.0)), -3.0, 3.0)
-			var key := "%d:%d" % [x, z]
+			var key := "%d:%d" % [terrain_x, terrain_z]
 			if is_zero_approx(delta):
 				state.height_deltas.erase(key)
 			else:
 				state.height_deltas[key] = delta
 		"entity_plant":
-			var entity_id := str(command.payload.get("entity_id", ""))
-			var x := int(command.payload.get("x", -1))
-			var z := int(command.payload.get("z", -1))
-			if entity_id.is_empty() or not _valid_cell(x, z):
+			var plant_entity_id := str(command.payload.get("entity_id", ""))
+			var plant_x := int(command.payload.get("x", -1))
+			var plant_z := int(command.payload.get("z", -1))
+			if plant_entity_id.is_empty() or not _valid_cell(plant_x, plant_z):
 				return {"accepted": false, "reason": "invalid_entity"}
-			state.custom_entities[entity_id] = {"x": x, "z": z}
-			state.removed_entity_ids.erase(entity_id)
+			state.custom_entities[plant_entity_id] = {"x": plant_x, "z": plant_z}
+			state.removed_entity_ids.erase(plant_entity_id)
 		"entity_remove":
-			var entity_id := str(command.payload.get("entity_id", ""))
-			if entity_id.is_empty():
+			var remove_entity_id := str(command.payload.get("entity_id", ""))
+			if remove_entity_id.is_empty():
 				return {"accepted": false, "reason": "invalid_entity"}
-			if state.custom_entities.has(entity_id):
-				state.custom_entities.erase(entity_id)
-			elif not state.removed_entity_ids.has(entity_id):
-				state.removed_entity_ids.append(entity_id)
+			if state.custom_entities.has(remove_entity_id):
+				state.custom_entities.erase(remove_entity_id)
+			elif not state.removed_entity_ids.has(remove_entity_id):
+				state.removed_entity_ids.append(remove_entity_id)
 		_:
 			return {"accepted": false, "reason": "unknown_command"}
 
