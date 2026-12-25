@@ -16,7 +16,7 @@
 
 ## Authorization and boundaries
 
-The project owner has now authorized continued implementation without pausing for each stage review. Continue through the planned project work where repository/tool permissions allow. Do not purchase services, add paid infrastructure, expose or rotate credentials, alter signing keys, or choose a legal license on the owner's behalf.
+The project owner has authorized continued implementation without pausing for each stage review. Continue through the planned project work where repository/tool permissions allow. Do not purchase services, add paid infrastructure, expose or rotate credentials, alter signing keys, or choose a legal license on the owner's behalf.
 
 ## Completed foundation
 
@@ -27,34 +27,37 @@ The project owner has now authorized continued implementation without pausing fo
 
 ## World core prototype
 
-- [x] Deterministic terrain generator driven by a world seed.
-- [x] Stable world identifier and versioned serializable world state.
+- [x] Deterministic 32×32 terrain generator driven by a world seed.
+- [x] Stable world identifier and schema-versioned serializable state.
 - [x] Local save/load using Godot `user://` storage.
-- [x] Terrain height edits kept separate from generated baseline.
-- [x] Keyboard prototype controls and basic HUD.
-- [x] GitHub Actions headless import/startup workflow added.
-- [ ] Confirm CI result on GitHub Actions.
-- [ ] Verify runtime behavior in the Godot editor.
+- [x] Terrain height edits stored separately from generated baseline.
+- [x] Backup-assisted save replacement and schema v1-to-v2 default migration.
+- [x] Day/night time simulation persisted with the world.
+- [x] Keyboard and on-screen raise/lower/save controls.
+- [x] GitHub Actions workflow for headless import, regression tests, and startup.
+- [ ] Confirm latest regression-test workflow result.
+- [ ] Verify visuals and runtime behavior in the Godot editor.
 - [ ] Validate Android, Windows, and Linux exports on real toolchains/devices.
 
 ## Architecture decisions
 
 1. The seed deterministically reconstructs the baseline terrain.
 2. Player changes are stored separately as keyed height deltas.
-3. Save files carry a schema version and stable world identifier.
+3. Save files carry a schema version, stable world identifier, and simulation time.
 4. Runtime data is written to `user://`, never to the exported read-only project.
 5. Multiplayer readiness means stable IDs and serializable state; no hosted service is assumed.
 6. Keep generation bounded and lightweight for mobile.
 
 ## Known limitations
 
-- The current prototype is a single generated terrain surface, not a finished game.
-- Editing is keyboard-based; touch controls and a full player/camera controller are not implemented yet.
-- Save format currently supports schema version 1; migration tooling is not implemented.
-- Godot runtime validation has not yet been observed in this environment. CI must pass before calling the build verified.
+- This is a prototype, not a finished sandbox game.
+- There is no player avatar, touch camera navigation, entity ecosystem, or full gameplay loop yet.
+- Day/night currently changes directional light and clock only; it is not a full weather or climate simulation.
+- Multiplayer networking and online hosting are not implemented.
+- CI has previously passed project import and main-scene startup on an earlier world-core commit; the latest regression suite is still running.
 - The license placeholder remains until the owner chooses a license.
 
 ## Change log
 
 - 2026-12-26: Foundation initialized and merged to `main`.
-- 2026-12-26: Started `world-core`; added deterministic terrain, local persistence, prototype editing controls, and CI workflow.
+- 2026-12-26: Added deterministic terrain, local persistence, day/night cycle, touch edit controls, save recovery, regression tests, and CI workflow on `world-core`.
