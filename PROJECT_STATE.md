@@ -3,8 +3,8 @@
 **Project:** Living Worlds  
 **Engine:** Godot 4.3-compatible  
 **Targets:** Android, Windows, Linux  
-**Active stage:** Basic resource loop  
-**Working branch:** `resource-loop`  
+**Active stage:** Basic crafting/building loop  
+**Working branch:** `building`  
 **Base branch:** `main`
 
 ## Approved direction
@@ -22,22 +22,22 @@
 - [x] Revisioned world command protocol, conflict rejection, deduplication, and schema v4 merged through PR #4.
 - [x] Four seasons, world age, tree growth, and autosave merged through PR #5.
 - [x] Terrain-aware player movement, touch directional pad, and saved player position merged through PR #6.
-- [x] Godot 4.3 headless import, regression tests, and main-scene startup passed for player movement.
+- [x] Tree harvesting and persistent wood inventory merged through PR #7.
 
-## Resource loop in progress
+## Building loop in progress
 
-- [x] Save player inventory in schema v7.
-- [x] Harvest nearby trees into wood resources.
-- [x] Remove harvested trees from the world.
-- [x] Route harvesting through revisioned commands.
-- [x] Prevent duplicate harvest commands from duplicating wood.
-- [ ] Run resource inventory and harvesting regression tests.
-- [ ] Add a use for wood, such as crafting or building.
+- [x] Add a persistent fence entity type.
+- [x] Spend two wood to build a fence on an empty tile.
+- [x] Render player-built fences in the world.
+- [x] Keep fence construction and removal in the revisioned command stream.
+- [x] Reject construction when inventory lacks enough wood.
+- [ ] Run fence rendering and resource-cost regression tests.
+- [ ] Add more buildable structures and resource types.
 
 ## Architecture decisions
 
 1. Seeded generation reconstructs baseline terrain and entities.
-2. Player mutations and inventory are stored separately and serialized.
+2. Player mutations, structures, and inventory are stored separately and serialized.
 3. Save files carry schema version, world identity, daily time, world age, player position, inventory, revision, and recent command IDs.
 4. A future authority orders accepted commands; stale revisions are rejected rather than silently overwritten.
 5. Runtime data stays in Godot `user://`.
@@ -47,7 +47,8 @@
 
 - This remains a prototype, not a finished game.
 - The player is a simple capsule with height sampling, not a full physics/collision controller.
-- Harvesting currently yields wood only; there is no crafting or building yet.
+- Fences are simple primitive meshes; there is no snapping, rotation, or collision yet.
+- Wood is the only resource and fences are the only buildable structure.
 - Trees are simple procedural primitives with scale-based growth.
 - Seasons affect tree color; weather and climate are not implemented.
 - Network transport, accounts, matchmaking, authentication, and online hosting are not implemented.
@@ -61,4 +62,5 @@
 - 2026-12-26: Added revisioned command protocol.
 - 2026-12-26: Added seasons, world age, tree growth, and autosave.
 - 2026-12-26: Added terrain-aware player movement and saved position.
-- 2026-12-26: Added saved wood inventory and tree harvesting on `resource-loop`.
+- 2026-12-26: Added saved wood inventory and harvesting.
+- 2026-12-26: Added player-built wooden fences on `building`.

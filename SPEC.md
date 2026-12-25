@@ -38,6 +38,7 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 - Camera pan and zoom are supported on touch and desktop.
 - Player position and inventory are persisted with the world.
 - Nearby trees can be harvested into wood through revisioned world commands.
+- Two wood units can be spent to construct a persistent fence on an empty tile.
 
 ### 3.5 Multiplayer-ready architecture
 
@@ -57,6 +58,7 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 - Save/load restores world identity, revision, world age, player position, inventory, and mutations.
 - Player movement follows generated terrain height and works with keyboard/touch input.
 - Harvesting removes a nearby tree and increments wood exactly once.
+- Fence construction consumes two wood and persists the structure.
 - Stale commands are rejected and duplicate commands do not apply twice.
 - Headless CI runs import, regression tests, and main-scene startup.
 

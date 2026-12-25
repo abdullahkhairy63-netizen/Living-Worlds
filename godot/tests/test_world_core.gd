@@ -28,6 +28,7 @@ func _run_tests() -> void:
 	state.inventory = {"wood": 3}
 	state.removed_entity_ids = ["wild-tree-01"]
 	state.custom_entities["placed-tree-test"] = {"x": 10, "z": 12, "planted_at_age": 120.0}
+	state.custom_entities["placed-fence-test"] = {"type": "fence", "x": 15, "z": 15, "built_at_age": 300.0}
 	var restored = WorldStateScript.from_dict(state.to_dict())
 	_check(restored.seed == state.seed, "world seed round trip")
 	_check(restored.world_id == state.world_id, "world ID round trip")
@@ -113,25 +114,48 @@ func _run_tests() -> void:
 	var duplicate_harvest = CommandProcessorScript.apply(command_state, harvest_command)
 	_check(duplicate_harvest.get("duplicate", false), "duplicate harvest is ignored")
 	_check(int(command_state.inventory.get("wood", 0)) == 1, "duplicate harvest does not duplicate wood")
-	var remove_command = CommandScript.new(
-		command_state.world_id, "tester", 4, "entity_remove",
+	var second_harvest = CommandScript.new(
+		command_state.world_id, "tester", 4, "entity_harvest",
 		{"entity_id": "wild-tree-01"}, 3
 	)
+	var second_harvested = CommandProcessorScript.apply(command_state, second_harvest)
+	_check(second_harvested.get("accepted", false), "harvest generated tree")
+	_check(int(command_state.inventory.get("wood", 0)) == 2, "second harvest adds second wood")
+	var build_command = CommandScript.new(
+		command_state.world_id, "tester", 5, "entity_build_fence",
+		{"entity_id": "fence-command-test", "x": 11, "z": 12}, 4
+	)
+	var built = CommandProcessorScript.apply(command_state, build_command)
+	_check(built.get("accepted", false), "build fence with wood")
+	_check(command_state.custom_entities.has("fence-command-test"), "store built fence")
+	_check(str(command_state.custom_entities["fence-command-test"].get("type", "")) == "fence", "built entity type")
+	_check(int(command_state.inventory.get("wood", 0)) == 0, "fence consumes two wood")
+	var poor_build = CommandScript.new(
+		command_state.world_id, "tester", 6, "entity_build_fence",
+		{"entity_id": "fence-too-expensive", "x": 12, "z": 12}, 5
+	)
+	var rejected_build = CommandProcessorScript.apply(command_state, poor_build)
+	_check(not rejected_build.get("accepted", false), "reject fence without wood")
+	_check(rejected_build.get("reason", "") == "not_enough_wood", "report missing wood")
+	var remove_command = CommandScript.new(
+		command_state.world_id, "tester", 6, "entity_remove",
+		{"entity_id": "fence-command-test"}, 5
+	)
 	var removed = CommandProcessorScript.apply(command_state, remove_command)
-	_check(removed.get("accepted", false), "accept entity remove command")
-	_check(command_state.removed_entity_ids.has("wild-tree-01"), "remove generated entity command")
-	_check(command_state.revision == 4, "advance revision for entity commands")
+	_check(removed.get("accepted", false), "remove built fence")
+	_check(not command_state.custom_entities.has("fence-command-test"), "fence removal persists")
+	_check(command_state.revision == 6, "advance revision for accepted commands")
 	var command_state_restored = WorldStateScript.from_dict(command_state.to_dict())
-	_check(command_state_restored.revision == 4, "serialize world revision")
-	_check(command_state_restored.applied_command_ids.size() == 4, "serialize applied command IDs")
-	_check(int(command_state_restored.inventory.get("wood", 0)) == 1, "serialize inventory resources")
+	_check(command_state_restored.revision == 6, "serialize world revision")
+	_check(command_state_restored.applied_command_ids.size() == 6, "serialize applied command IDs")
+	_check(int(command_state_restored.inventory.get("wood", 0)) == 0, "serialize inventory resources")
 	_check(save_manager.save_world(command_state) == OK, "save command revision state")
 	var command_state_loaded: Dictionary = save_manager.load_world()
 	_check(command_state_loaded.get("ok", false), "load command revision state")
 	if command_state_loaded.get("ok", false):
-		_check(command_state_loaded["state"].revision == 4, "persist world revision")
-		_check(command_state_loaded["state"].applied_command_ids.size() == 4, "persist command deduplication IDs")
-		_check(int(command_state_loaded["state"].inventory.get("wood", 0)) == 1, "persist harvested wood")
+		_check(command_state_loaded["state"].revision == 6, "persist world revision")
+		_check(command_state_loaded["state"].applied_command_ids.size() == 6, "persist command deduplication IDs")
+		_check(int(command_state_loaded["state"].inventory.get("wood", 0)) == 0, "persist harvested and spent wood")
 
 	var simulation = SimulationScript.new()
 	simulation.world_time_seconds = 239.0
@@ -165,6 +189,7 @@ func _run_tests() -> void:
 	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	var entity_ids_first: Array = entity_system.get_entity_ids()
 	_check(entity_ids_first.size() > 0, "procedural entity placement")
+	_check(entity_system.get_entity_type("placed-fence-test") == "fence", "render persistent fence entity")
 	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	_check(entity_ids_first == entity_system.get_entity_ids(), "same seed creates same entity IDs")
 

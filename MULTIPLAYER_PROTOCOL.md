@@ -28,11 +28,12 @@ Every command contains:
 - `entity_plant`: add a player-created entity at a world cell.
 - `entity_remove`: remove a player-created entity or mark a generated entity as removed.
 - `entity_harvest`: remove a nearby tree and increment the actor world inventory exactly once.
+- `entity_build_fence`: spend two wood units to create a persistent fence structure.
 
 ## Reliability rules
 
 - Repeated command IDs are idempotent and do not increment the world revision or duplicate harvested resources.
-- Unknown commands, invalid cells, wrong-world commands, and stale revisions are rejected.
+- Unknown commands, invalid cells, wrong-world commands, insufficient resources, and stale revisions are rejected.
 - World revision and a bounded recent command-ID history are saved with the world.
 - Generated baseline data remains separate from accepted player mutations.
 
