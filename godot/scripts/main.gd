@@ -142,7 +142,7 @@ func _change_selected_height(amount: float) -> void:
 	_update_hud()
 
 func _plant_tree() -> void:
-	var existing_id := entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
+	var existing_id: String = entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
 	if not existing_id.is_empty():
 		_set_status("This tile already has a tree")
 		return
@@ -154,7 +154,7 @@ func _plant_tree() -> void:
 	_update_hud()
 
 func _remove_tree() -> void:
-	var entity_id := entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
+	var entity_id: String = entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
 	if entity_id.is_empty():
 		_set_status("No tree near the selected tile")
 		return
