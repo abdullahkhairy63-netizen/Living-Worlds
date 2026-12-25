@@ -6,7 +6,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 
 - Deterministic 32×32 terrain generated from a world seed.
 - Procedural trees with stable per-world IDs; plant and remove them persistently.
-- Harvest trees near the player to collect wood in a saved inventory.
+- Harvest nearby trees for wood and spend wood to build persistent fences.
 - Trees grow over world time and change color with the four seasons.
 - Day/night lighting, visible world clock, and periodic autosave.
 - Terrain-aware player capsule with WASD and on-screen directional movement.
@@ -36,7 +36,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 1. Install Godot 4.3 or a compatible Godot 4 release.
 2. Open `godot/project.godot`.
 3. Run the main scene.
-4. Move with WASD or the on-screen pad. Harvest a nearby tree to collect wood. Use edit buttons to change terrain and trees; the world autosaves periodically.
+4. Move with WASD or the on-screen pad. Harvest trees for wood, then select an empty tile and build a fence. The world autosaves periodically.
 
 ## Workflow
 
