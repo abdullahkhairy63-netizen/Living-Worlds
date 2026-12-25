@@ -11,7 +11,7 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Git ignore rules.
 - [x] Merged to `main` via PR #1.
 - [ ] Select a project license.
-- [ ] Confirm a successful Godot editor/runtime validation.
+- [x] Initial headless project import and scene startup passed in CI.
 
 ## Stage 2 — World data and generation
 
@@ -20,15 +20,18 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Deterministic terrain generation interface.
 - [x] Separate generated baseline from persisted terrain mutations.
 - [x] Local save/load boundary using `user://`.
-- [ ] Add automated tests for deterministic output and save/load round trips.
-- [ ] Add safe schema migration and backup recovery.
+- [x] Backup-assisted save replacement.
+- [x] Version 1 save migration defaults.
+- [ ] Confirm latest automated deterministic-generation and save/load regression suite.
 
 ## Stage 3 — Simulation and interaction
 
-- [ ] Add a bounded simulation tick and time model.
+- [x] World clock and bounded day/night cycle.
+- [x] Persist simulation time with world state.
+- [x] Basic touch-friendly terrain edit and save buttons.
 - [ ] Add entity identity and lifecycle boundaries.
-- [ ] Add a small set of environment interactions.
-- [ ] Add mobile touch controls and camera navigation.
+- [ ] Add environment interactions beyond day/night.
+- [ ] Add touch camera navigation and player controller.
 - [ ] Profile generation and simulation cost.
 
 ## Stage 4 — Multiplayer readiness
@@ -36,12 +39,13 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Stable world identifier and serializable state foundation.
 - [ ] Define authority and conflict-resolution rules.
 - [ ] Add local multi-instance synchronization tests.
-- [ ] Only implement online transport after protocol design and explicit infrastructure review; no paid hosting assumed.
+- [ ] Only implement online transport after protocol design and infrastructure review; no paid hosting assumed.
 
 ## Stage 5 — Presentation and platform builds
 
-- [ ] Establish consistent stylized materials, lighting, and environment.
-- [ ] Add responsive UI and touch-first controls.
+- [x] Basic generated terrain material, lighting, and day/night presentation.
+- [ ] Establish final stylized art direction and environment.
+- [ ] Add responsive UI and complete touch-first controls.
 - [ ] Create Android, Windows, and Linux export presets.
 - [ ] Run platform-specific builds and device tests.
 - [ ] Prepare release checklist and documentation.
