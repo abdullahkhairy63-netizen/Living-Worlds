@@ -13,6 +13,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 - Player position and inventory are saved and restored between sessions.
 - Touch drag camera pan and pinch zoom; mouse wheel zoom on desktop.
 - Revisioned world commands with duplicate protection and stale-revision rejection.
+- Windows, Linux, and unsigned Android export presets.
 - Headless import, regression, and startup checks through GitHub Actions.
 
 ## Core direction
@@ -24,7 +25,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 
 ## Repository layout
 
-- `godot/` — Godot project, scenes, scripts, and regression tests.
+- `godot/` — Godot project, scenes, scripts, tests, and export presets.
 - `SPEC.md` — product and architecture requirements.
 - `PLAN.md` — staged development roadmap.
 - `PROJECT_STATE.md` — current progress, decisions, and validation status.
@@ -33,10 +34,22 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 
 ## Run locally
 
-1. Install Godot 4.3 or a compatible Godot 4 release.
+1. Install Godot 4.3 or a compatible Godot 4 release and its export templates.
 2. Open `godot/project.godot`.
 3. Run the main scene.
 4. Move with WASD or the on-screen pad. Harvest trees for wood, then select an empty tile and build a fence. The world autosaves periodically.
+
+## Export
+
+Open **Project → Export** and choose one of the included presets:
+
+- Windows Desktop
+- Linux/X11
+- Android (Unsigned)
+
+The Android preset intentionally produces an unsigned APK. It is not ready for store distribution until it is signed with the owner's chosen signing credentials. Do not commit keystores or passwords; Godot keeps confidential export credentials separately from `export_presets.cfg`.
+
+Export templates must be installed in the local Godot editor before exporting. Platform builds and device installation still need validation.
 
 ## Workflow
 
