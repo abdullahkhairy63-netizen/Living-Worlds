@@ -17,6 +17,8 @@ var sun_light: DirectionalLight3D
 var world_camera: Camera3D
 var selected_cell := Vector2i(16, 16)
 var status_label: Label
+var last_season_index := -1
+var autosave_elapsed := 0.0
 
 func _ready() -> void:
 	save_manager = SaveManagerScript.new()
@@ -28,6 +30,8 @@ func _ready() -> void:
 		world_state = WorldStateScript.new(new_seed)
 	simulation = SimulationScript.new()
 	simulation.world_time_seconds = world_state.world_time_seconds
+	simulation.world_age_seconds = world_state.world_age_seconds
+	last_season_index = simulation.get_season_index()
 	_setup_scene()
 	_rebuild_world()
 	_update_hud()
@@ -35,6 +39,15 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	simulation.advance(delta)
 	world_state.world_time_seconds = simulation.world_time_seconds
+	world_state.world_age_seconds = simulation.world_age_seconds
+	var current_season := simulation.get_season_index()
+	if current_season != last_season_index:
+		last_season_index = current_season
+		_rebuild_world()
+	autosave_elapsed += delta
+	if autosave_elapsed >= 30.0:
+		autosave_elapsed = 0.0
+		_save_world()
 	var daylight: float = simulation.get_daylight()
 	sun_light.light_energy = lerpf(0.08, 1.2, daylight)
 	sun_light.rotation_degrees.x = lerpf(12.0, -55.0, daylight)
@@ -184,11 +197,14 @@ func _rebuild_world() -> void:
 		world_state.removed_entity_ids,
 		world_state.custom_entities,
 		world_generator,
-		world_state.height_deltas
+		world_state.height_deltas,
+		world_state.world_age_seconds,
+		simulation.get_season_color()
 	)
 
 func _save_world() -> void:
 	world_state.world_time_seconds = simulation.world_time_seconds
+	world_state.world_age_seconds = simulation.world_age_seconds
 	var result: Error = save_manager.save_world(world_state)
 	if result == OK:
 		_set_status("Saved successfully")
@@ -199,9 +215,9 @@ func _save_world() -> void:
 func _update_hud() -> void:
 	if status_label == null:
 		return
-	status_label.text = "Seed: %d\nWorld: %s\nTime: %s\nTile: %d, %d  •  Trees: %d" % [
-		world_state.seed, world_state.world_id, simulation.get_clock_text(),
-		selected_cell.x, selected_cell.y, entity_system.get_entity_ids().size()
+	status_label.text = "Seed: %d\nWorld: %s\nDay %d • %s • %s\nTile: %d, %d  •  Trees: %d  •  Rev: %d" % [
+		world_state.seed, world_state.world_id, simulation.get_day_number(), simulation.get_season_name(), simulation.get_clock_text(),
+		selected_cell.x, selected_cell.y, entity_system.get_entity_ids().size(), world_state.revision
 	]
 
 func _set_status(message: String) -> void:
