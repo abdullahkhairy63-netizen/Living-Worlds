@@ -25,6 +25,7 @@ func _run_tests() -> void:
 	state.world_time_seconds = 82.5
 	state.world_age_seconds = 720.0
 	state.player_position = Vector2(2.5, -3.5)
+	state.inventory = {"wood": 3}
 	state.removed_entity_ids = ["wild-tree-01"]
 	state.custom_entities["placed-tree-test"] = {"x": 10, "z": 12, "planted_at_age": 120.0}
 	var restored = WorldStateScript.from_dict(state.to_dict())
@@ -34,6 +35,7 @@ func _run_tests() -> void:
 	_check(is_equal_approx(restored.world_time_seconds, 82.5), "world clock round trip")
 	_check(is_equal_approx(restored.world_age_seconds, 720.0), "world age round trip")
 	_check(restored.player_position.is_equal_approx(Vector2(2.5, -3.5)), "player position round trip")
+	_check(int(restored.inventory.get("wood", 0)) == 3, "inventory round trip")
 	_check(restored.removed_entity_ids == state.removed_entity_ids, "removed entity round trip")
 	_check(restored.custom_entities == state.custom_entities, "custom entity round trip")
 
@@ -47,6 +49,7 @@ func _run_tests() -> void:
 		_check(is_equal_approx(loaded["state"].world_time_seconds, 82.5), "loaded world clock")
 		_check(is_equal_approx(loaded["state"].world_age_seconds, 720.0), "loaded world age")
 		_check(loaded["state"].player_position.is_equal_approx(Vector2(2.5, -3.5)), "loaded player position")
+		_check(int(loaded["state"].inventory.get("wood", 0)) == 3, "loaded inventory")
 		_check(loaded["state"].custom_entities.has("placed-tree-test"), "loaded custom entity exists")
 		if loaded["state"].custom_entities.has("placed-tree-test"):
 			var saved_tree: Dictionary = loaded["state"].custom_entities["placed-tree-test"]
@@ -99,23 +102,36 @@ func _run_tests() -> void:
 	var planted = CommandProcessorScript.apply(command_state, plant_command)
 	_check(planted.get("accepted", false), "accept entity plant command")
 	_check(command_state.custom_entities.has("tree-command-test"), "store planted entity command")
-	var remove_command = CommandScript.new(
-		command_state.world_id, "tester", 3, "entity_remove",
+	var harvest_command = CommandScript.new(
+		command_state.world_id, "tester", 3, "entity_harvest",
 		{"entity_id": "tree-command-test"}, 2
+	)
+	var harvested = CommandProcessorScript.apply(command_state, harvest_command)
+	_check(harvested.get("accepted", false), "accept tree harvest command")
+	_check(not command_state.custom_entities.has("tree-command-test"), "harvest removes planted tree")
+	_check(int(command_state.inventory.get("wood", 0)) == 1, "harvest adds one wood")
+	var duplicate_harvest = CommandProcessorScript.apply(command_state, harvest_command)
+	_check(duplicate_harvest.get("duplicate", false), "duplicate harvest is ignored")
+	_check(int(command_state.inventory.get("wood", 0)) == 1, "duplicate harvest does not duplicate wood")
+	var remove_command = CommandScript.new(
+		command_state.world_id, "tester", 4, "entity_remove",
+		{"entity_id": "wild-tree-01"}, 3
 	)
 	var removed = CommandProcessorScript.apply(command_state, remove_command)
 	_check(removed.get("accepted", false), "accept entity remove command")
-	_check(not command_state.custom_entities.has("tree-command-test"), "remove planted entity command")
-	_check(command_state.revision == 3, "advance revision for entity command")
+	_check(command_state.removed_entity_ids.has("wild-tree-01"), "remove generated entity command")
+	_check(command_state.revision == 4, "advance revision for entity commands")
 	var command_state_restored = WorldStateScript.from_dict(command_state.to_dict())
-	_check(command_state_restored.revision == 3, "serialize world revision")
-	_check(command_state_restored.applied_command_ids.size() == 3, "serialize applied command IDs")
+	_check(command_state_restored.revision == 4, "serialize world revision")
+	_check(command_state_restored.applied_command_ids.size() == 4, "serialize applied command IDs")
+	_check(int(command_state_restored.inventory.get("wood", 0)) == 1, "serialize inventory resources")
 	_check(save_manager.save_world(command_state) == OK, "save command revision state")
 	var command_state_loaded: Dictionary = save_manager.load_world()
 	_check(command_state_loaded.get("ok", false), "load command revision state")
 	if command_state_loaded.get("ok", false):
-		_check(command_state_loaded["state"].revision == 3, "persist world revision")
-		_check(command_state_loaded["state"].applied_command_ids.size() == 3, "persist command deduplication IDs")
+		_check(command_state_loaded["state"].revision == 4, "persist world revision")
+		_check(command_state_loaded["state"].applied_command_ids.size() == 4, "persist command deduplication IDs")
+		_check(int(command_state_loaded["state"].inventory.get("wood", 0)) == 1, "persist harvested wood")
 
 	var simulation = SimulationScript.new()
 	simulation.world_time_seconds = 239.0
