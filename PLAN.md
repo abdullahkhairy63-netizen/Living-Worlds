@@ -2,7 +2,7 @@
 
 Workflow: **SPEC → PLAN → BUILD → TEST → REVIEW → SHIP**
 
-The owner has authorized continuous implementation within the approved product direction. Work remains staged for validation and safe delivery.
+The owner has authorized continued implementation within the approved product direction. Work remains staged for validation and safe delivery.
 
 ## Stage 1 — Foundation
 
@@ -33,11 +33,9 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Touch-friendly terrain/entity editing and camera controls.
 - [x] Terrain-aware player capsule with WASD and on-screen directional controls.
 - [x] Persist player position and wood inventory.
-- [x] Harvest nearby trees into a saved wood inventory.
-- [x] Build and remove simple wooden fences using revisioned commands.
-- [ ] Run building-loop regression tests.
-- [ ] Add more structures, resources, and interactions.
+- [x] Harvest nearby trees and build wooden fences.
 - [ ] Add full physics/collision, jumping, and player interaction.
+- [ ] Add more structures, resources, and interactions.
 - [ ] Profile generation and simulation cost.
 
 ## Stage 4 — Multiplayer readiness
@@ -54,11 +52,13 @@ The owner has authorized continuous implementation within the approved product d
 ## Stage 5 — Presentation and platform builds
 
 - [x] Basic generated terrain, lighting, seasons, player, and fence representation.
-- [ ] Establish final stylized art direction and environment.
-- [ ] Complete touch-first controls and accessibility.
-- [ ] Create Android, Windows, and Linux export presets.
+- [x] Windows Desktop and Linux/X11 export presets.
+- [x] Android arm64 unsigned export preset.
+- [ ] Validate presets with installed export templates.
+- [ ] Produce Windows and Linux builds.
+- [ ] Sign and produce Android build with owner-provided signing credentials.
 - [ ] Run platform-specific builds and device tests.
-- [ ] Prepare release checklist and documentation.
+- [ ] Establish final stylized art direction and prepare release checklist.
 
 ## Delivery rules
 
