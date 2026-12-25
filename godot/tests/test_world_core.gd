@@ -65,7 +65,6 @@ func _run_tests() -> void:
 
 	var generator = GeneratorScript.new()
 	root.add_child(generator)
-	await process_frame
 	generator.generate(state.seed, state.height_deltas)
 	var first_arrays: Array = generator.get_node("GeneratedTerrain").mesh.surface_get_arrays(0)
 	generator.generate(state.seed, state.height_deltas)
