@@ -35,7 +35,11 @@ static func apply(state: WorldState, command: WorldCommand) -> Dictionary:
 			var plant_z := int(command.payload.get("z", -1))
 			if plant_entity_id.is_empty() or not _valid_cell(plant_x, plant_z):
 				return {"accepted": false, "reason": "invalid_entity"}
-			state.custom_entities[plant_entity_id] = {"x": plant_x, "z": plant_z}
+			state.custom_entities[plant_entity_id] = {
+				"x": plant_x,
+				"z": plant_z,
+				"planted_at_age": state.world_age_seconds
+			}
 			state.removed_entity_ids.erase(plant_entity_id)
 		"entity_remove":
 			var remove_entity_id := str(command.payload.get("entity_id", ""))
