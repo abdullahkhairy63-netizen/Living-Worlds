@@ -54,6 +54,23 @@ static func apply(state: WorldState, command: WorldCommand) -> Dictionary:
 			else:
 				state.removed_entity_ids.append(harvest_entity_id)
 			state.inventory["wood"] = int(state.inventory.get("wood", 0)) + 1
+		"entity_build_fence":
+			var fence_id := str(command.payload.get("entity_id", ""))
+			var fence_x := int(command.payload.get("x", -1))
+			var fence_z := int(command.payload.get("z", -1))
+			if fence_id.is_empty() or not _valid_cell(fence_x, fence_z):
+				return {"accepted": false, "reason": "invalid_entity"}
+			if state.custom_entities.has(fence_id):
+				return {"accepted": false, "reason": "entity_exists"}
+			if int(state.inventory.get("wood", 0)) < 2:
+				return {"accepted": false, "reason": "not_enough_wood"}
+			state.inventory["wood"] = int(state.inventory.get("wood", 0)) - 2
+			state.custom_entities[fence_id] = {
+				"type": "fence",
+				"x": fence_x,
+				"z": fence_z,
+				"built_at_age": state.world_age_seconds
+			}
 		"entity_remove":
 			var remove_entity_id := str(command.payload.get("entity_id", ""))
 			if remove_entity_id.is_empty():
