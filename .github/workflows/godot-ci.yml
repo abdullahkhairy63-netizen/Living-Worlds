@@ -54,7 +54,7 @@ jobs:
       - name: Export Android unsigned
         run: |
           mkdir -p builds/Android
-          godot --headless --path godot --export-release "Android (Unsigned)" "$PWD/builds/Android/LivingWorlds-unsigned.apk"
+          godot --headless --verbose --path godot --export-release "Android (Unsigned)" "$PWD/builds/Android/LivingWorlds-unsigned.apk"
       - name: Upload platform builds
         uses: actions/upload-artifact@v4
         with:
