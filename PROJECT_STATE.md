@@ -29,7 +29,7 @@ The project owner has authorized continued implementation without pausing for ea
 - [x] Terrain height edits stored separately from generated baseline.
 - [x] Day/night time simulation persisted with the world.
 - [x] Keyboard and on-screen terrain edit/save controls.
-- [x] Godot 4.3 headless import, regression suite, and main-scene startup passed in CI on the prior world-core revision.
+- [x] Godot 4.3 headless import, world-core regression suite, and main-scene startup passed in CI on the previous world-core revision.
 
 ## Ecosystem prototype in progress
 
@@ -38,6 +38,7 @@ The project owner has authorized continued implementation without pausing for ea
 - [x] Persist removal of generated trees.
 - [x] Persist player-planted trees.
 - [x] Align tree placement to generated and edited terrain height.
+- [x] Touch drag camera pan and pinch zoom, with mouse-wheel zoom on desktop.
 - [ ] Add entity lifecycle tests and run the updated CI suite.
 - [ ] Add more environment interactions and simple ecology rules.
 
@@ -53,7 +54,7 @@ The project owner has authorized continued implementation without pausing for ea
 ## Known limitations
 
 - This is a prototype, not a finished sandbox game.
-- There is no player avatar or touch camera navigation yet.
+- There is no player avatar or full character controller yet.
 - Tree visuals are simple procedural primitives; no animation, growth, or ecological simulation yet.
 - Day/night changes directional light and clock only; it is not full weather or climate.
 - Multiplayer networking and online hosting are not implemented.
@@ -63,5 +64,5 @@ The project owner has authorized continued implementation without pausing for ea
 ## Change log
 
 - 2026-12-26: Foundation initialized and merged to `main`.
-- 2026-12-26: Added deterministic terrain, local persistence, day/night, touch edit controls, save recovery, regression tests, and CI.
-- 2026-12-26: Added deterministic trees and persistent entity mutations on `ecosystem`.
+- 2026-12-26: Added deterministic terrain, local persistence, day/night, touch edit controls, save recovery, and regression tests.
+- 2026-12-26: Added deterministic trees, persistent entity mutations, and touch camera navigation on `ecosystem`.
