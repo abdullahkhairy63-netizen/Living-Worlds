@@ -1,0 +1,20 @@
+# Godot 4 generated/imported data
+.godot/
+.import/
+
+# Exported builds
+/build/
+/dist/
+/exports/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
