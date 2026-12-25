@@ -137,7 +137,7 @@ func _run_tests() -> void:
 	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	var entity_ids_first: Array = entity_system.get_entity_ids()
 	_check(entity_ids_first.size() > 0, "procedural entity placement")
-	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas)
+	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	_check(entity_ids_first == entity_system.get_entity_ids(), "same seed creates same entity IDs")
 
 	entity_system.queue_free()
