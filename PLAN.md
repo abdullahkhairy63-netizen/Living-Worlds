@@ -30,9 +30,10 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Basic touch-friendly terrain edit and save buttons.
 - [x] Deterministic procedural tree placement with stable IDs.
 - [x] Persist player-planted and player-removed trees.
+- [x] Touch drag camera pan and pinch zoom.
 - [ ] Run the updated entity lifecycle regression suite.
 - [ ] Add simple growth, resource, or environmental interactions.
-- [ ] Add touch camera navigation and player controller.
+- [ ] Add player avatar and character controller.
 - [ ] Profile generation and simulation cost.
 
 ## Stage 4 — Multiplayer readiness
