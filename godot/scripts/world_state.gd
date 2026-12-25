@@ -1,7 +1,7 @@
 extends RefCounted
 class_name WorldState
 
-const CURRENT_SCHEMA := 3
+const CURRENT_SCHEMA := 4
 
 var world_id: String
 var seed: int
@@ -10,6 +10,8 @@ var height_deltas: Dictionary = {}
 var world_time_seconds: float = 0.0
 var removed_entity_ids: Array = []
 var custom_entities: Dictionary = {}
+var revision: int = 0
+var applied_command_ids: Array = []
 
 func _init(p_seed: int = 0, p_world_id: String = "") -> void:
 	seed = p_seed
@@ -23,7 +25,9 @@ func to_dict() -> Dictionary:
 		"height_deltas": height_deltas.duplicate(true),
 		"world_time_seconds": world_time_seconds,
 		"removed_entity_ids": removed_entity_ids.duplicate(true),
-		"custom_entities": custom_entities.duplicate(true)
+		"custom_entities": custom_entities.duplicate(true),
+		"revision": revision,
+		"applied_command_ids": applied_command_ids.duplicate(true)
 	}
 
 static func from_dict(data: Dictionary) -> WorldState:
@@ -33,6 +37,8 @@ static func from_dict(data: Dictionary) -> WorldState:
 	loaded.world_time_seconds = float(data.get("world_time_seconds", 0.0))
 	loaded.removed_entity_ids = data.get("removed_entity_ids", []).duplicate(true)
 	loaded.custom_entities = data.get("custom_entities", {}).duplicate(true)
+	loaded.revision = int(data.get("revision", 0))
+	loaded.applied_command_ids = data.get("applied_command_ids", []).duplicate(true)
 	return loaded
 
 func _make_world_id(value: int) -> String:
