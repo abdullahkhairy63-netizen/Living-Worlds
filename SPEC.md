@@ -25,10 +25,11 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 
 ### 3.3 Persistent simulation
 
-- Save world identity, seed, schema version, simulation time, and meaningful mutations.
+- Save world identity, seed, schema version, daily time, world age, and meaningful mutations.
 - Loading reconstructs the baseline and reapplies saved changes.
 - Save data is versioned for future migration.
 - Runtime persistence uses Godot's `user://` storage.
+- The prototype includes a day/night cycle and four seasons; long-term world age is distinct from the repeating daily clock.
 
 ### 3.4 Multiplayer-ready architecture
 
@@ -45,7 +46,8 @@ Use a coherent, readable stylized visual language. Prefer lightweight geometry a
 - The main scene generates seeded terrain and deterministic entities.
 - Repeated generation with the same seed and state yields the same baseline.
 - Terrain and entity edits are serialized separately from generated baseline.
-- Save/load restores world identity, revision, and mutations.
+- Save/load restores world identity, revision, world age, and mutations.
+- Trees grow based on persisted world age and respond to seasonal color changes.
 - Stale commands are rejected and duplicate commands do not apply twice.
 - Headless CI runs import, regression tests, and main-scene startup.
 

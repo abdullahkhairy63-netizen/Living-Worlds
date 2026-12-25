@@ -3,8 +3,8 @@
 **Project:** Living Worlds  
 **Engine:** Godot 4.3-compatible  
 **Targets:** Android, Windows, Linux  
-**Active stage:** Revisioned command protocol  
-**Working branch:** `command-protocol`  
+**Active stage:** Seasonal ecology prototype  
+**Working branch:** `ecology`  
 **Base branch:** `main`
 
 ## Approved direction
@@ -23,25 +23,25 @@ The project owner has authorized continued implementation without pausing for ea
 - [x] Foundation merged into `main` through PR #1.
 - [x] Deterministic terrain, local persistence, day/night, editing controls, and CI merged through PR #2.
 - [x] Procedural trees, persistent entity mutations, and touch camera controls merged through PR #3.
-- [x] Godot 4.3 headless import, regression tests, and main-scene startup passed for the world-core and ecosystem code before the command-protocol stage.
+- [x] Revisioned world command protocol, conflict rejection, deduplication, and schema v4 merged through PR #4.
+- [x] Godot 4.3 headless import, regression tests, and main-scene startup passed for world core, ecosystem, and command protocol.
 
-## Command protocol in progress
+## Seasonal ecology in progress
 
-- [x] Serializable command envelope with world, actor, sequence, base revision, kind, and payload.
-- [x] Server-authority-ready revision check: reject stale base revisions.
-- [x] Idempotent command handling and duplicate protection.
-- [x] Command operations for terrain edits and entity planting/removal.
-- [x] Persist world revision and recent applied command IDs in schema v4.
-- [x] Route local editor actions through the same command processor.
-- [ ] Run command protocol regression tests and full CI.
-- [ ] Add local multi-instance synchronization tests.
+- [x] Persist world age separately from the daily clock (schema v5).
+- [x] Four-season cycle with seasonal tree colors.
+- [x] Baseline trees scale with world age.
+- [x] Player-planted trees record planting age and grow over time.
+- [x] Autosave world age and simulation state periodically.
+- [ ] Run the updated seasonal growth regression suite and full CI.
+- [ ] Add additional environment interactions and resource loops.
 
 ## Architecture decisions
 
 1. Seeded generation reconstructs baseline terrain and entities.
 2. Player mutations are stored separately and serialized.
-3. Save files carry schema version, world identity, simulation time, world revision, and recent command IDs.
-4. A single future authority orders accepted commands; stale revisions are rejected rather than silently overwritten.
+3. Save files carry schema version, world identity, daily time, world age, revision, and recent command IDs.
+4. A future authority orders accepted commands; stale revisions are rejected rather than silently overwritten.
 5. Runtime data stays in Godot `user://`.
 6. No hosted service or paid infrastructure is assumed.
 
@@ -49,8 +49,8 @@ The project owner has authorized continued implementation without pausing for ea
 
 - This is a prototype, not a finished sandbox game.
 - There is no player avatar or full character controller yet.
-- Trees are simple procedural primitives without growth or ecological simulation.
-- Day/night changes directional light and clock only.
+- Trees are simple procedural primitives; growth is scale-based, not a full biological simulation.
+- Seasons currently affect tree color; weather, snow accumulation, and climate are not implemented.
 - Network transport, accounts, matchmaking, authentication, and online hosting are not implemented.
 - Android, Windows, and Linux exports still need real toolchain/device validation.
 - The license placeholder remains until the owner chooses a license.
@@ -59,4 +59,5 @@ The project owner has authorized continued implementation without pausing for ea
 
 - 2026-12-26: Foundation and world-core milestones merged.
 - 2026-12-26: Added persistent procedural entities and mobile camera controls.
-- 2026-12-26: Added revisioned command protocol and state schema v4 on `command-protocol`.
+- 2026-12-26: Added revisioned command protocol.
+- 2026-12-26: Added persistent world age, seasons, tree growth, and autosave on `ecology`.

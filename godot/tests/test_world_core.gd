@@ -22,13 +22,15 @@ func _run_tests() -> void:
 	var state = WorldStateScript.new(24681357, "test-world")
 	state.height_deltas["4:7"] = 0.7
 	state.world_time_seconds = 82.5
+	state.world_age_seconds = 720.0
 	state.removed_entity_ids = ["wild-tree-01"]
-	state.custom_entities["placed-tree-test"] = {"x": 10, "z": 12}
+	state.custom_entities["placed-tree-test"] = {"x": 10, "z": 12, "planted_at_age": 120.0}
 	var restored = WorldStateScript.from_dict(state.to_dict())
 	_check(restored.seed == state.seed, "world seed round trip")
 	_check(restored.world_id == state.world_id, "world ID round trip")
 	_check(restored.height_deltas["4:7"] == 0.7, "terrain mutation round trip")
 	_check(is_equal_approx(restored.world_time_seconds, 82.5), "world clock round trip")
+	_check(is_equal_approx(restored.world_age_seconds, 720.0), "world age round trip")
 	_check(restored.removed_entity_ids == state.removed_entity_ids, "removed entity round trip")
 	_check(restored.custom_entities == state.custom_entities, "custom entity round trip")
 
@@ -40,10 +42,12 @@ func _run_tests() -> void:
 		_check(loaded["state"].world_id == state.world_id, "loaded world ID")
 		_check(loaded["state"].height_deltas["4:7"] == 0.7, "loaded terrain mutation")
 		_check(is_equal_approx(loaded["state"].world_time_seconds, 82.5), "loaded world clock")
+		_check(is_equal_approx(loaded["state"].world_age_seconds, 720.0), "loaded world age")
 		_check(loaded["state"].custom_entities.has("placed-tree-test"), "loaded custom entity exists")
 		if loaded["state"].custom_entities.has("placed-tree-test"):
 			var saved_tree: Dictionary = loaded["state"].custom_entities["placed-tree-test"]
 			_check(int(saved_tree.get("x", -1)) == 10 and int(saved_tree.get("z", -1)) == 12, "loaded custom entity coordinates")
+			_check(is_equal_approx(float(saved_tree.get("planted_at_age", -1.0)), 120.0), "loaded tree planting age")
 
 	var legacy_file := FileAccess.open("user://living_world_save.json", FileAccess.WRITE)
 	_check(legacy_file != null, "open legacy save for migration test")
@@ -60,6 +64,7 @@ func _run_tests() -> void:
 		if migrated.get("ok", false):
 			_check(migrated["state"].schema_version == WorldStateScript.CURRENT_SCHEMA, "migrate save schema")
 			_check(is_zero_approx(migrated["state"].world_time_seconds), "default missing world time")
+			_check(is_zero_approx(migrated["state"].world_age_seconds), "default missing world age")
 			_check(save_manager.save_world(migrated["state"]) == OK, "rewrite migrated save")
 
 	var command_state = WorldStateScript.new(9876, "command-world")
@@ -113,6 +118,9 @@ func _run_tests() -> void:
 	simulation.advance(2.0)
 	_check(is_equal_approx(simulation.world_time_seconds, 1.0), "day cycle wraps")
 	_check(simulation.get_daylight() >= 0.08, "daylight remains clamped")
+	_check(simulation.get_season_index() == 0, "spring is first season")
+	simulation.world_age_seconds = SimulationScript.YEAR_LENGTH_SECONDS * 0.75
+	_check(simulation.get_season_name() == "Winter", "season cycle reaches winter")
 
 	var generator = GeneratorScript.new()
 	root.add_child(generator)
@@ -127,10 +135,10 @@ func _run_tests() -> void:
 
 	var entity_system = EntitySystemScript.new()
 	root.add_child(entity_system)
-	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas)
+	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	var entity_ids_first: Array = entity_system.get_entity_ids()
 	_check(entity_ids_first.size() > 0, "procedural entity placement")
-	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas)
+	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas, state.world_age_seconds, simulation.get_season_color())
 	_check(entity_ids_first == entity_system.get_entity_ids(), "same seed creates same entity IDs")
 
 	entity_system.queue_free()
