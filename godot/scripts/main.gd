@@ -108,8 +108,9 @@ func _setup_scene() -> void:
 	var entity_controls := HBoxContainer.new()
 	column.add_child(entity_controls)
 	_add_button(entity_controls, "Plant tree", _plant_tree)
-	_add_button(entity_controls, "Remove tree", _remove_tree)
+	_add_button(entity_controls, "Remove object", _remove_object)
 	_add_button(entity_controls, "Harvest", _harvest_tree)
+	_add_button(entity_controls, "Build fence", _build_fence)
 	_add_button(entity_controls, "Save", _save_world)
 	var movement_pad := VBoxContainer.new()
 	column.add_child(movement_pad)
@@ -204,7 +205,7 @@ func _plant_tree() -> void:
 		"z": selected_cell.y
 	})
 
-func _remove_tree() -> void:
+func _remove_object() -> void:
 	var entity_id: String = entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
 	if entity_id.is_empty():
 		_set_status("No tree near the selected tile")
@@ -215,10 +216,25 @@ func _harvest_tree() -> void:
 	var player_cell_x := clampi(roundi(player.position.x + 16.0), 0, 31)
 	var player_cell_z := clampi(roundi(player.position.z + 16.0), 0, 31)
 	var entity_id: String = entity_system.get_entity_id_at_cell(player_cell_x, player_cell_z)
-	if entity_id.is_empty():
+	if entity_id.is_empty() or entity_system.get_entity_type(entity_id) != "tree":
 		_set_status("Move closer to a tree to harvest")
 		return
 	_submit_world_command("entity_harvest", {"entity_id": entity_id})
+
+func _build_fence() -> void:
+	var existing_id: String = entity_system.get_entity_id_at_cell(selected_cell.x, selected_cell.y)
+	if not existing_id.is_empty():
+		_set_status("Selected tile is occupied")
+		return
+	if int(world_state.inventory.get("wood", 0)) < 2:
+		_set_status("Need 2 wood to build a fence")
+		return
+	var fence_id := "fence-%d-%d-%d" % [world_state.seed, selected_cell.x, selected_cell.y]
+	_submit_world_command("entity_build_fence", {
+		"entity_id": fence_id,
+		"x": selected_cell.x,
+		"z": selected_cell.y
+	})
 
 func _submit_world_command(kind: String, payload: Dictionary) -> void:
 	var command = CommandScript.new(
