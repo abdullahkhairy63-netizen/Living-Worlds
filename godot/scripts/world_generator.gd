@@ -34,6 +34,9 @@ func generate(world_seed: int, height_deltas: Dictionary) -> void:
 	material.roughness = 1.0
 	_terrain.material_override = material
 
+func get_height_at(x: int, z: int, deltas: Dictionary) -> float:
+	return _point(x, z, deltas).y
+
 func _point(x: int, z: int, deltas: Dictionary) -> Vector3:
 	var key := "%d:%d" % [x, z]
 	var base_height := _noise.get_noise_2d(float(x), float(z)) * HEIGHT_SCALE
