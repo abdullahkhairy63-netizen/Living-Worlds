@@ -54,10 +54,10 @@ The owner has authorized continued implementation within the approved product di
 - [x] Basic generated terrain, lighting, seasons, player, and fence representation.
 - [x] Windows Desktop and Linux/X11 export presets.
 - [x] Android arm64 unsigned export preset.
-- [ ] Validate presets with installed export templates.
-- [ ] Produce Windows and Linux builds.
-- [ ] Sign and produce Android build with owner-provided signing credentials.
-- [ ] Run platform-specific builds and device tests.
+- [x] Automated Windows, Linux, and Android export job configured.
+- [ ] Confirm all three exported artifacts are produced successfully.
+- [ ] Sign Android build with owner-provided signing credentials.
+- [ ] Install and test on Android, Windows, and Linux.
 - [ ] Establish final stylized art direction and prepare release checklist.
 
 ## Delivery rules

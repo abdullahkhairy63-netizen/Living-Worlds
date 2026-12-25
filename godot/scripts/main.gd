@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	player.tick(delta, world_generator, world_state.height_deltas)
 	world_state.player_position = Vector2(player.position.x, player.position.z)
 	world_camera.position = player.position + camera_offset
-	var current_season := simulation.get_season_index()
+	var current_season: int = simulation.get_season_index()
 	if current_season != last_season_index:
 		last_season_index = current_season
 		_rebuild_world()
