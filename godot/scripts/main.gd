@@ -109,6 +109,7 @@ func _setup_scene() -> void:
 	column.add_child(entity_controls)
 	_add_button(entity_controls, "Plant tree", _plant_tree)
 	_add_button(entity_controls, "Remove tree", _remove_tree)
+	_add_button(entity_controls, "Harvest", _harvest_tree)
 	_add_button(entity_controls, "Save", _save_world)
 	var movement_pad := VBoxContainer.new()
 	column.add_child(movement_pad)
@@ -210,6 +211,15 @@ func _remove_tree() -> void:
 		return
 	_submit_world_command("entity_remove", {"entity_id": entity_id})
 
+func _harvest_tree() -> void:
+	var player_cell_x := clampi(roundi(player.position.x + 16.0), 0, 31)
+	var player_cell_z := clampi(roundi(player.position.z + 16.0), 0, 31)
+	var entity_id: String = entity_system.get_entity_id_at_cell(player_cell_x, player_cell_z)
+	if entity_id.is_empty():
+		_set_status("Move closer to a tree to harvest")
+		return
+	_submit_world_command("entity_harvest", {"entity_id": entity_id})
+
 func _submit_world_command(kind: String, payload: Dictionary) -> void:
 	var command = CommandScript.new(
 		world_state.world_id,
@@ -253,9 +263,9 @@ func _save_world() -> void:
 func _update_hud() -> void:
 	if status_label == null:
 		return
-	status_label.text = "Seed: %d\nDay %d • %s • %s\nPlayer: %.1f, %.1f\nTile: %d, %d  •  Trees: %d  •  Rev: %d" % [
+	status_label.text = "Seed: %d\nDay %d • %s • %s\nPlayer: %.1f, %.1f  •  Wood: %d\nTile: %d, %d  •  Trees: %d  •  Rev: %d" % [
 		world_state.seed, simulation.get_day_number(), simulation.get_season_name(), simulation.get_clock_text(),
-		player.position.x, player.position.z, selected_cell.x, selected_cell.y, entity_system.get_entity_ids().size(), world_state.revision
+		player.position.x, player.position.z, int(world_state.inventory.get("wood", 0)), selected_cell.x, selected_cell.y, entity_system.get_entity_ids().size(), world_state.revision
 	]
 
 func _set_status(message: String) -> void:
