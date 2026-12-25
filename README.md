@@ -14,7 +14,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 - Touch drag camera pan and pinch zoom; mouse wheel zoom on desktop.
 - Revisioned world commands with duplicate protection and stale-revision rejection.
 - Windows, Linux, and unsigned Android export presets.
-- Headless import, regression, and startup checks through GitHub Actions.
+- GitHub Actions validation and automated platform export workflow.
 
 ## Core direction
 
@@ -30,7 +30,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 - `PLAN.md` — staged development roadmap.
 - `PROJECT_STATE.md` — current progress, decisions, and validation status.
 - `MULTIPLAYER_PROTOCOL.md` — local command and future authority rules.
-- `.github/workflows/` — automated Godot validation.
+- `.github/workflows/` — automated validation and platform exports.
 
 ## Run locally
 
@@ -47,9 +47,9 @@ Open **Project → Export** and choose one of the included presets:
 - Linux/X11
 - Android (Unsigned)
 
-The Android preset intentionally produces an unsigned APK. It is not ready for store distribution until it is signed with the owner's chosen signing credentials. Do not commit keystores or passwords; Godot keeps confidential export credentials separately from `export_presets.cfg`.
+GitHub Actions also exports Windows, Linux, and Android artifacts after the validation job. Download the artifact named `living-worlds-platform-builds` from the workflow run.
 
-Export templates must be installed in the local Godot editor before exporting. Platform builds and device installation still need validation.
+The Android preset intentionally produces an unsigned APK. It is not ready for store distribution until it is signed with the owner's chosen signing credentials. Do not commit keystores or passwords; Godot keeps confidential export credentials separately from `export_presets.cfg`.
 
 ## Workflow
 
