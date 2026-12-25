@@ -26,13 +26,16 @@ The owner has authorized continuous implementation within the approved product d
 ## Stage 3 — Simulation and interaction
 
 - [x] World clock and bounded day/night cycle.
-- [x] Persist simulation time with world state.
+- [x] Persist simulation time and total world age.
+- [x] Periodic autosave.
 - [x] Touch-friendly terrain editing and save controls.
 - [x] Deterministic procedural tree placement and persistent entity mutations.
 - [x] Touch drag camera pan and pinch zoom.
-- [ ] Add simple growth, resource, or environmental interactions.
+- [x] Four-season cycle and seasonal tree colors.
+- [x] Growth scaling for procedural and player-planted trees.
+- [ ] Run the updated seasonal growth regression suite.
 - [ ] Add player avatar and character controller.
-- [ ] Profile generation and simulation cost.
+- [ ] Add richer environment interactions and profile performance.
 
 ## Stage 4 — Multiplayer readiness
 
@@ -41,7 +44,7 @@ The owner has authorized continuous implementation within the approved product d
 - [x] Revisioned command envelope and authority-ready revision checks.
 - [x] Duplicate command protection and stale-revision rejection.
 - [x] Local edits routed through the command processor.
-- [ ] Run command protocol regression tests and full CI.
+- [x] Command protocol regression suite passed in CI.
 - [ ] Add local multi-instance synchronization tests.
 - [ ] Design transport and authentication separately; no paid hosting assumed.
 
