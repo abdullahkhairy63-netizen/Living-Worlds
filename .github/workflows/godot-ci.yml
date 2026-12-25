@@ -2,9 +2,13 @@ name: Godot CI
 
 on:
   push:
-    branches: [main, world-core]
+    branches: [main, world-core, ecosystem]
   pull_request:
     branches: [main]
+
+concurrency:
+  group: living-worlds-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -16,6 +20,6 @@ jobs:
       - name: Import project
         run: godot --headless --path godot --editor --quit
       - name: Run core regression tests
-        run: godot --headless --path godot --script res://tests/test_world_core.gd
+        run: godot --headless --path godot --script res://tests/test_world_core.gd --quit-after 120
       - name: Run main scene
         run: godot --headless --path godot --quit-after 3

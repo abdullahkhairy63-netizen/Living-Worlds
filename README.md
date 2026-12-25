@@ -5,16 +5,18 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 ## Current prototype
 
 - Deterministic 32×32 terrain generated from a world seed.
-- Stable world identity and versioned world-state storage.
-- Terrain edits saved locally in Godot's `user://` directory, with backup-assisted replacement.
+- Procedural trees with stable per-world IDs.
+- Plant and remove trees; changes persist between sessions.
+- Versioned local world saves with backup-assisted replacement.
 - Day/night cycle with a visible clock and changing sunlight.
-- On-screen Raise, Lower, and Save buttons, plus keyboard editing controls.
+- On-screen terrain/entity editing and save controls.
+- Touch drag to pan the camera and pinch to zoom; mouse wheel zoom on desktop.
 - Headless import, regression, and startup checks through GitHub Actions.
 
 ## Core direction
 
 - Stylized 3D presentation designed with mobile constraints in mind.
-- Hybrid world model: procedural baseline plus separately persisted changes.
+- Hybrid world model: procedural baseline plus separately persisted player changes.
 - Multiplayer-ready data boundaries and stable identifiers; online multiplayer is not yet implemented.
 - No paid backend, hosted server, ads, or external runtime service.
 
@@ -31,7 +33,7 @@ A stylized 3D sandbox prototype built with Godot 4 for Android, Windows, and Lin
 1. Install Godot 4.3 or a compatible Godot 4 release.
 2. Open `godot/project.godot`.
 3. Run the main scene.
-4. Use the on-screen buttons or arrow keys and + / - to edit terrain. Changes are saved locally.
+4. Use on-screen buttons to edit terrain and trees. Drag to pan the view and pinch to zoom. World edits persist locally.
 
 ## Workflow
 

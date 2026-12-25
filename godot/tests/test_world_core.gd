@@ -4,62 +4,92 @@ const WorldStateScript = preload("res://scripts/world_state.gd")
 const SaveManagerScript = preload("res://scripts/world_save_manager.gd")
 const GeneratorScript = preload("res://scripts/world_generator.gd")
 const SimulationScript = preload("res://scripts/world_simulation.gd")
+const EntitySystemScript = preload("res://scripts/world_entity_system.gd")
+
+var failures := 0
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
+
+func _check(condition: bool, description: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("FAILED: " + description)
 
 func _run_tests() -> void:
 	var state = WorldStateScript.new(24681357, "test-world")
 	state.height_deltas["4:7"] = 0.7
 	state.world_time_seconds = 82.5
+	state.removed_entity_ids = ["wild-tree-01"]
+	state.custom_entities["placed-tree-test"] = {"x": 10, "z": 12}
 	var restored = WorldStateScript.from_dict(state.to_dict())
-	assert(restored.seed == state.seed)
-	assert(restored.world_id == state.world_id)
-	assert(restored.height_deltas["4:7"] == 0.7)
-	assert(is_equal_approx(restored.world_time_seconds, 82.5))
+	_check(restored.seed == state.seed, "world seed round trip")
+	_check(restored.world_id == state.world_id, "world ID round trip")
+	_check(restored.height_deltas["4:7"] == 0.7, "terrain mutation round trip")
+	_check(is_equal_approx(restored.world_time_seconds, 82.5), "world clock round trip")
+	_check(restored.removed_entity_ids == state.removed_entity_ids, "removed entity round trip")
+	_check(restored.custom_entities == state.custom_entities, "custom entity round trip")
 
 	var save_manager = SaveManagerScript.new()
-	assert(save_manager.save_world(state) == OK)
+	_check(save_manager.save_world(state) == OK, "save world")
 	var loaded: Dictionary = save_manager.load_world()
-	assert(loaded.get("ok", false))
-	assert(loaded["state"].world_id == state.world_id)
-	assert(loaded["state"].height_deltas["4:7"] == 0.7)
-	assert(is_equal_approx(loaded["state"].world_time_seconds, 82.5))
+	_check(loaded.get("ok", false), "load saved world")
+	if loaded.get("ok", false):
+		_check(loaded["state"].world_id == state.world_id, "loaded world ID")
+		_check(loaded["state"].height_deltas["4:7"] == 0.7, "loaded terrain mutation")
+		_check(is_equal_approx(loaded["state"].world_time_seconds, 82.5), "loaded world clock")
+		_check(loaded["state"].custom_entities.has("placed-tree-test"), "loaded custom entity exists")
+		if loaded["state"].custom_entities.has("placed-tree-test"):
+			var saved_tree: Dictionary = loaded["state"].custom_entities["placed-tree-test"]
+			_check(int(saved_tree.get("x", -1)) == 10 and int(saved_tree.get("z", -1)) == 12, "loaded custom entity coordinates")
 
-	# A v1 save did not contain world time; it must load with a safe default.
 	var legacy_file := FileAccess.open("user://living_world_save.json", FileAccess.WRITE)
-	assert(legacy_file != null)
-	legacy_file.store_string(JSON.stringify({
-		"schema_version": 1,
-		"world_id": "legacy-world",
-		"seed": 1234,
-		"height_deltas": {"1:2": 0.35}
-	}))
-	legacy_file.close()
-	var migrated: Dictionary = save_manager.load_world()
-	assert(migrated.get("ok", false))
-	assert(migrated["state"].schema_version == WorldStateScript.CURRENT_SCHEMA)
-	assert(is_zero_approx(migrated["state"].world_time_seconds))
-	assert(save_manager.save_world(migrated["state"]) == OK)
+	_check(legacy_file != null, "open legacy save for migration test")
+	if legacy_file != null:
+		legacy_file.store_string(JSON.stringify({
+			"schema_version": 1,
+			"world_id": "legacy-world",
+			"seed": 1234,
+			"height_deltas": {"1:2": 0.35}
+		}))
+		legacy_file.close()
+		var migrated: Dictionary = save_manager.load_world()
+		_check(migrated.get("ok", false), "load version 1 save")
+		if migrated.get("ok", false):
+			_check(migrated["state"].schema_version == WorldStateScript.CURRENT_SCHEMA, "migrate save schema")
+			_check(is_zero_approx(migrated["state"].world_time_seconds), "default missing world time")
+			_check(save_manager.save_world(migrated["state"]) == OK, "rewrite migrated save")
 
 	var simulation = SimulationScript.new()
 	simulation.world_time_seconds = 239.0
 	simulation.advance(2.0)
-	assert(is_equal_approx(simulation.world_time_seconds, 1.0))
-	assert(simulation.get_daylight() >= 0.08)
+	_check(is_equal_approx(simulation.world_time_seconds, 1.0), "day cycle wraps")
+	_check(simulation.get_daylight() >= 0.08, "daylight remains clamped")
 
 	var generator = GeneratorScript.new()
 	root.add_child(generator)
-	await process_frame
 	generator.generate(state.seed, state.height_deltas)
 	var first_arrays: Array = generator.get_node("GeneratedTerrain").mesh.surface_get_arrays(0)
 	generator.generate(state.seed, state.height_deltas)
 	var second_arrays: Array = generator.get_node("GeneratedTerrain").mesh.surface_get_arrays(0)
-	assert(first_arrays[Mesh.ARRAY_VERTEX] == second_arrays[Mesh.ARRAY_VERTEX])
+	_check(first_arrays[Mesh.ARRAY_VERTEX] == second_arrays[Mesh.ARRAY_VERTEX], "same seed creates same terrain")
 	generator.generate(state.seed + 1, state.height_deltas)
 	var different_seed_arrays: Array = generator.get_node("GeneratedTerrain").mesh.surface_get_arrays(0)
-	assert(first_arrays[Mesh.ARRAY_VERTEX] != different_seed_arrays[Mesh.ARRAY_VERTEX])
+	_check(first_arrays[Mesh.ARRAY_VERTEX] != different_seed_arrays[Mesh.ARRAY_VERTEX], "different seed changes terrain")
 
+	var entity_system = EntitySystemScript.new()
+	root.add_child(entity_system)
+	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas)
+	var entity_ids_first: Array = entity_system.get_entity_ids()
+	_check(entity_ids_first.size() > 0, "procedural entity placement")
+	entity_system.rebuild(state.seed, state.removed_entity_ids, state.custom_entities, generator, state.height_deltas)
+	_check(entity_ids_first == entity_system.get_entity_ids(), "same seed creates same entity IDs")
+
+	entity_system.queue_free()
 	generator.queue_free()
-	print("WORLD CORE TESTS PASSED")
-	quit(0)
+	if failures == 0:
+		print("WORLD CORE TESTS PASSED")
+		quit(0)
+	else:
+		push_error("WORLD CORE TESTS FAILED: %d checks" % failures)
+		quit(1)

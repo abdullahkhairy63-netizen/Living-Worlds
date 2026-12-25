@@ -17,10 +17,9 @@ The owner has authorized continuous implementation within the approved product d
 
 - [x] Stable world identity and seed model.
 - [x] Versioned serializable world-state schema.
-- [x] Deterministic terrain generation interface.
+- [x] Deterministic terrain generation.
 - [x] Separate generated baseline from persisted terrain mutations.
-- [x] Local save/load boundary using `user://`.
-- [x] Backup-assisted save replacement.
+- [x] Local save/load using `user://` with backup-assisted replacement.
 - [x] Version 1 save migration defaults.
 - [x] Automated deterministic terrain and save/load regression suite passed in CI.
 
@@ -29,14 +28,18 @@ The owner has authorized continuous implementation within the approved product d
 - [x] World clock and bounded day/night cycle.
 - [x] Persist simulation time with world state.
 - [x] Basic touch-friendly terrain edit and save buttons.
-- [ ] Add entity identity and lifecycle boundaries.
-- [ ] Add environment interactions beyond day/night.
-- [ ] Add touch camera navigation and player controller.
+- [x] Deterministic procedural tree placement with stable IDs.
+- [x] Persist player-planted and player-removed trees.
+- [x] Touch drag camera pan and pinch zoom.
+- [ ] Run the updated entity lifecycle regression suite.
+- [ ] Add simple growth, resource, or environmental interactions.
+- [ ] Add player avatar and character controller.
 - [ ] Profile generation and simulation cost.
 
 ## Stage 4 — Multiplayer readiness
 
 - [x] Stable world identifier and serializable state foundation.
+- [x] Entity identifiers and explicit entity mutations.
 - [ ] Define authority and conflict-resolution rules.
 - [ ] Add local multi-instance synchronization tests.
 - [ ] Only implement online transport after protocol design and infrastructure review; no paid hosting assumed.
