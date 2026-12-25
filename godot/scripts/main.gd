@@ -12,6 +12,7 @@ var world_generator
 var entity_system
 var simulation
 var sun_light: DirectionalLight3D
+var world_camera: Camera3D
 var selected_cell := Vector2i(16, 16)
 var status_label: Label
 
@@ -42,11 +43,11 @@ func _setup_scene() -> void:
 	sun_light.light_energy = 1.15
 	add_child(sun_light)
 
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 19, 23)
-	camera.rotation_degrees = Vector3(-38, 0, 0)
-	camera.current = true
-	add_child(camera)
+	world_camera = Camera3D.new()
+	world_camera.position = Vector3(0, 19, 23)
+	world_camera.rotation_degrees = Vector3(-38, 0, 0)
+	world_camera.current = true
+	add_child(world_camera)
 
 	world_generator = GeneratorScript.new()
 	world_generator.name = "WorldGenerator"
@@ -70,7 +71,7 @@ func _setup_scene() -> void:
 	status_label = Label.new()
 	column.add_child(status_label)
 	var help := Label.new()
-	help.text = "Arrows: select tile   •   +/-: edit height"
+	help.text = "Drag: move view   •   Pinch/wheel: zoom   •   Arrows: select"
 	column.add_child(help)
 	var terrain_controls := HBoxContainer.new()
 	column.add_child(terrain_controls)
@@ -90,6 +91,18 @@ func _add_button(parent: HBoxContainer, caption: String, action: Callable) -> vo
 	parent.add_child(button)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag:
+		_pan_camera(event.relative)
+		return
+	if event is InputEventMagnifyGesture:
+		_zoom_camera(1.0 / event.factor)
+		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom_camera(0.92)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_camera(1.08)
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.keycode:
@@ -105,6 +118,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:
 			return
 	_update_hud()
+
+func _pan_camera(relative: Vector2) -> void:
+	world_camera.position.x = clampf(world_camera.position.x - relative.x * 0.025, -24.0, 24.0)
+	world_camera.position.z = clampf(world_camera.position.z + relative.y * 0.025, 8.0, 38.0)
+
+func _zoom_camera(scale: float) -> void:
+	var zoom_scale := clampf(scale, 0.88, 1.12)
+	world_camera.position *= zoom_scale
+	world_camera.position.y = clampf(world_camera.position.y, 10.0, 32.0)
+	world_camera.position.z = clampf(world_camera.position.z, 12.0, 38.0)
 
 func _change_selected_height(amount: float) -> void:
 	var key := "%d:%d" % [selected_cell.x, selected_cell.y]
