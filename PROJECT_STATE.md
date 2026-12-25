@@ -3,8 +3,8 @@
 **Project:** Living Worlds  
 **Engine:** Godot 4.3-compatible  
 **Targets:** Android, Windows, Linux  
-**Active stage:** Platform export preparation  
-**Working branch:** `platform-presets`  
+**Active stage:** Automated platform builds  
+**Working branch:** `platform-builds`  
 **Base branch:** `main`
 
 ## Approved direction
@@ -24,14 +24,15 @@
 - [x] Terrain-aware player movement, touch directional pad, and saved player position merged through PR #6.
 - [x] Tree harvesting and persistent wood inventory merged through PR #7.
 - [x] Wooden fence construction and resource costs merged through PR #8.
+- [x] Windows, Linux, and unsigned Android export presets merged through PR #9.
 
-## Platform export preparation
+## Automated platform builds in progress
 
 - [x] Windows Desktop export preset.
 - [x] Linux/X11 export preset.
 - [x] Android arm64 unsigned APK preset.
-- [x] Build output folders excluded from Git.
-- [ ] Validate preset import and desktop exports with installed templates.
+- [x] CI workflow configured to export all three platforms after validation.
+- [ ] Confirm the first successful Windows/Linux/Android export artifacts.
 - [ ] Sign Android builds using owner-provided credentials only.
 - [ ] Install and test on real Android hardware.
 - [ ] Validate Windows and Linux runtime builds.
@@ -54,8 +55,8 @@
 - Trees are simple procedural primitives with scale-based growth.
 - Seasons affect tree color; weather and climate are not implemented.
 - Network transport, accounts, matchmaking, authentication, and online hosting are not implemented.
-- Android preset is unsigned; no signing credentials were created or modified.
-- Platform export and device validation remain outstanding.
+- Android output is unsigned; no signing credentials were created or modified.
+- Platform export artifacts and device validation remain outstanding until the workflow succeeds.
 - The license placeholder remains until the owner chooses a license.
 
 ## Change log
@@ -66,4 +67,5 @@
 - 2026-12-26: Added seasons, world age, tree growth, and autosave.
 - 2026-12-26: Added terrain-aware player movement and saved position.
 - 2026-12-26: Added wood inventory, harvesting, and fence construction.
-- 2026-12-26: Added Windows, Linux, and unsigned Android export presets on `platform-presets`.
+- 2026-12-26: Added Windows, Linux, and unsigned Android export presets.
+- 2026-12-26: Added automated cross-platform export job on `platform-builds`.
