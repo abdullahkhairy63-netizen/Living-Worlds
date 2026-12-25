@@ -3,8 +3,8 @@
 **Project:** Living Worlds  
 **Engine:** Godot 4.3-compatible  
 **Targets:** Android, Windows, Linux  
-**Active stage:** Seasonal ecology prototype  
-**Working branch:** `ecology`  
+**Active stage:** Player controller prototype  
+**Working branch:** `player-controller`  
 **Base branch:** `main`
 
 ## Approved direction
@@ -20,37 +20,39 @@ The project owner has authorized continued implementation without pausing for ea
 
 ## Merged milestones
 
-- [x] Foundation merged into `main` through PR #1.
+- [x] Foundation merged through PR #1.
 - [x] Deterministic terrain, local persistence, day/night, editing controls, and CI merged through PR #2.
 - [x] Procedural trees, persistent entity mutations, and touch camera controls merged through PR #3.
 - [x] Revisioned world command protocol, conflict rejection, deduplication, and schema v4 merged through PR #4.
-- [x] Godot 4.3 headless import, regression tests, and main-scene startup passed for world core, ecosystem, and command protocol.
+- [x] Four seasons, world age, tree growth, and periodic autosave merged through PR #5.
+- [x] Godot 4.3 headless import, regression tests, and main-scene startup passed for the seasonal ecology code.
 
-## Seasonal ecology in progress
+## Player controller in progress
 
-- [x] Persist world age separately from the daily clock (schema v5).
-- [x] Four-season cycle with seasonal tree colors.
-- [x] Baseline trees scale with world age.
-- [x] Player-planted trees record planting age and grow over time.
-- [x] Autosave world age and simulation state periodically.
-- [ ] Run the updated seasonal growth regression suite and full CI.
-- [ ] Add additional environment interactions and resource loops.
+- [x] Terrain-aware player capsule and movement.
+- [x] Keyboard WASD movement.
+- [x] On-screen directional pad for touch movement.
+- [x] Follow camera with touch pan and zoom.
+- [x] Persist player position in save schema v6.
+- [ ] Run player movement and save/restore regression tests.
+- [ ] Validate touch controls on a real Android device.
 
 ## Architecture decisions
 
 1. Seeded generation reconstructs baseline terrain and entities.
 2. Player mutations are stored separately and serialized.
-3. Save files carry schema version, world identity, daily time, world age, revision, and recent command IDs.
+3. Save files carry schema version, world identity, daily time, world age, player position, revision, and recent command IDs.
 4. A future authority orders accepted commands; stale revisions are rejected rather than silently overwritten.
 5. Runtime data stays in Godot `user://`.
 6. No hosted service or paid infrastructure is assumed.
 
 ## Known limitations
 
-- This is a prototype, not a finished sandbox game.
-- There is no player avatar or full character controller yet.
-- Trees are simple procedural primitives; growth is scale-based, not a full biological simulation.
-- Seasons currently affect tree color; weather, snow accumulation, and climate are not implemented.
+- This remains a prototype, not a finished game.
+- The player is a simple capsule with height sampling, not a full physics/collision controller.
+- There is no terrain collision, jumping, inventory, or interaction animation yet.
+- Trees are simple procedural primitives with scale-based growth.
+- Seasons affect tree color; weather and climate are not implemented.
 - Network transport, accounts, matchmaking, authentication, and online hosting are not implemented.
 - Android, Windows, and Linux exports still need real toolchain/device validation.
 - The license placeholder remains until the owner chooses a license.
@@ -60,4 +62,5 @@ The project owner has authorized continued implementation without pausing for ea
 - 2026-12-26: Foundation and world-core milestones merged.
 - 2026-12-26: Added persistent procedural entities and mobile camera controls.
 - 2026-12-26: Added revisioned command protocol.
-- 2026-12-26: Added persistent world age, seasons, tree growth, and autosave on `ecology`.
+- 2026-12-26: Added seasons, world age, tree growth, and autosave.
+- 2026-12-26: Added terrain-aware player movement and saved position on `player-controller`.
