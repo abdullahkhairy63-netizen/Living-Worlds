@@ -41,6 +41,19 @@ static func apply(state: WorldState, command: WorldCommand) -> Dictionary:
 				"planted_at_age": state.world_age_seconds
 			}
 			state.removed_entity_ids.erase(plant_entity_id)
+		"entity_harvest":
+			var harvest_entity_id := str(command.payload.get("entity_id", ""))
+			if harvest_entity_id.is_empty() or state.removed_entity_ids.has(harvest_entity_id):
+				return {"accepted": false, "reason": "entity_unavailable"}
+			var is_custom_tree := state.custom_entities.has(harvest_entity_id)
+			var is_generated_tree := harvest_entity_id.begins_with("wild-tree-")
+			if not is_custom_tree and not is_generated_tree:
+				return {"accepted": false, "reason": "entity_unavailable"}
+			if is_custom_tree:
+				state.custom_entities.erase(harvest_entity_id)
+			else:
+				state.removed_entity_ids.append(harvest_entity_id)
+			state.inventory["wood"] = int(state.inventory.get("wood", 0)) + 1
 		"entity_remove":
 			var remove_entity_id := str(command.payload.get("entity_id", ""))
 			if remove_entity_id.is_empty():
